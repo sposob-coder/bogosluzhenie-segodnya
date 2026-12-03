@@ -62,9 +62,13 @@ git_commit.cmd
 git_reindex.py
 check_auth.py
 check_index.py
+check.py
 cleanup_gitignore.py
 fin.py
 do_commit.py
+fix_msg.py
+push_repo.cmd
+verify_remote.py
 commit_msg.txt
 wait_auth.py
 start_auth.ps1
