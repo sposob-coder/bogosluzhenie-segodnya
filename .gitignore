@@ -1,0 +1,90 @@
+# ============================================================
+#  СЕКРЕТЫ — НИКОГДА не коммитить!
+# ============================================================
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore-info.txt
+*.pk8
+*.pem
+local.properties
+gradle.properties
+
+# ============================================================
+#  Артефакты сборки
+# ============================================================
+out/
+*.aab
+build/
+dist/
+
+# ============================================================
+#  Временные / инструменты (скачиваются отдельно)
+# ============================================================
+apk_extracted/
+apktool.jar
+apktool.yml.bak
+*.7z.exe
+*.exe
+cmdline-tools.zip
+gh.zip
+*.zip
+
+# ============================================================
+#  Node.js (если появится веб-проект)
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ============================================================
+#  Служебное / ОС
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+~$*
+
+# Вспомогательные скрипты анализа и настройки окружения (не часть проекта)
+sizes.py
+get_git.py
+get_gh.py
+add_git_path.ps1
+update_path.ps1
+install_sdk.cmd
+gen_keystore.py
+git_init.cmd
+git_stage.cmd
+git_setup.cmd
+git_reindex.py
+check_apk.py
+check_gh.py
+unpack_gh.py
+apk_list.py
+apply_edits.py
+build_apk.py
+check_state.py
+checkzip.py
+diag.py
+dump_region.py
+find_git.py
+find_str.py
+find_toggle.py
+make_apk.py
+unpack_tools.py
+verify.py
+found.txt
+patterns.txt
+*.orig
+
+# ============================================================
+#  Личные файлы в КОРНЕ (не относятся к проекту)
+#  Внутри apk_decoded/assets аудио — часть приложения, не трогать
+# ============================================================
+/*.m4a
+/*.mp3
+/*.wav
+/*.mp4
+/*.mov
