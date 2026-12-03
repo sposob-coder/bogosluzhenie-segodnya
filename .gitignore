@@ -58,7 +58,21 @@ gen_keystore.py
 git_init.cmd
 git_stage.cmd
 git_setup.cmd
+git_commit.cmd
 git_reindex.py
+check_auth.py
+check_index.py
+cleanup_gitignore.py
+fin.py
+do_commit.py
+commit_msg.txt
+wait_auth.py
+start_auth.ps1
+start_auth_bg.ps1
+gh_login.cmd
+gh_auth.log
+gh_auth_err.log
+enter.txt
 check_apk.py
 check_gh.py
 unpack_gh.py
@@ -88,3 +102,13 @@ patterns.txt
 /*.wav
 /*.mp4
 /*.mov
+
+# --- временные файлы диагностики/авторизации (этот запуск) ---
+git_probe.py
+git_state.txt
+pre_publish.py
+start_auth.ps1
+enter.txt
+gh_auth.log
+gh_auth_err.log
+auth_token.txt
