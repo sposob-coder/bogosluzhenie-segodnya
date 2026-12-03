@@ -1,0 +1,42 @@
+@echo off
+rem ============================================================
+rem  Сборка и подпись новой версии APK "Богослужение сегодня"
+rem  Использование: build_apk.cmd <папка_разобранных_ресурсов> <версия>
+rem  Пример: build_apk.cmd apk_decoded 1.1
+rem ============================================================
+setlocal
+set "SDK=D:\Android\Sdk"
+set "BT=%SDK%\build-tools\36.0.0"
+set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
+set "KS=D:\Koda Desktop\BoSe\release-keystore.jks"
+set "KSPASS=q1e2iFUGPqdqzDhxnQyfTw"
+set "ALIAS=release"
+
+set "SRC=%~1"
+set "VER=%~2"
+if "%SRC%"=="" set "SRC=apk_decoded"
+if "%VER%"=="" set "VER=1.1"
+
+set "OUT_DIR=D:\Koda Desktop\BoSe\out"
+if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
+set "UNSIGNED=%OUT_DIR%\bogosluzhenie_%VER%_unsigned.apk"
+set "ALIGNED=%OUT_DIR%\bogosluzhenie_%VER%_aligned.apk"
+set "SIGNED=%OUT_DIR%\bogosluzhenie_%VER%_release.apk"
+
+echo [1/4] Сборка APK из "%SRC%" ...
+java -jar D:\Koda Desktop\BoSe\apktool.jar b "%SRC%" -o "%UNSIGNED%"
+if errorlevel 1 (echo ОШИБКА сборки & exit /b 1)
+
+echo [2/4] Zipalign ...
+"%BT%\zipalign.exe" -f 4 "%UNSIGNED%" "%ALIGNED%"
+if errorlevel 1 (echo ОШИБКА zipalign & exit /b 1)
+
+echo [3/4] Подпись release-ключом ...
+call "%BT%\apksigner.bat" sign --ks "%KS%" --ks-key-alias "%ALIAS%" --ks-pass pass:%KSPASS% --key-pass pass:%KSPASS% --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out "%SIGNED%" "%ALIGNED%"
+if errorlevel 1 (echo ОШИБКА подписи & exit /b 1)
+
+echo [4/4] Проверка подписи ...
+call "%BT%\apksigner.bat" verify --print-certs "%SIGNED%"
+echo.
+echo ГОТОВО: %SIGNED%
+endlocal

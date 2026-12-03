@@ -1,0 +1,8 @@
+{
+	"appId": "org.azbyka.worships",
+	"appName": "Богослужение сегодня",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	}
+}
