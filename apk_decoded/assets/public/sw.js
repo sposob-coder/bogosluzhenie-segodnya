@@ -1,5 +1,5 @@
 /* Service worker: офлайн-оболочка + кэш последних загруженных служб. */
-const VERSION = 'v54-ui-fixes';
+const VERSION = 'v55-rule-page';
 const SHELL_CACHE = `bogosluzheniya-shell-${VERSION}`;
 const DATA_CACHE = `bogosluzheniya-data-${VERSION}`;
 const SHELL = [
