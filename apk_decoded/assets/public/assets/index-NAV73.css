@@ -252,3 +252,7 @@ input[type=date]::-webkit-datetime-edit-day-field,input[type=date]::-webkit-date
 
 .rule-folder-cell svg{width:100%;height:100%;display:block}
 .rule-ic svg{display:block}
+/* Чти: сетка иконок прижата к нижнему краю экрана */
+.rule-desk{display:flex;flex-direction:column;min-height:calc(100vh - 58px - env(safe-area-inset-top,0px));box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.rule-desk>.rule-desk-grid{margin-top:auto;margin-bottom:0}
+.modal-panel:not(.folder-panel)>.modal-body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
