@@ -195,3 +195,60 @@ input[type=date]::-webkit-datetime-edit-day-field,input[type=date]::-webkit-date
 .rule-audio-caption{margin:6px 0 0;font-size:11.5px;color:var(--muted);text-align:center}
 
 .rule-desk{padding:16px 12px 40px;min-height:100%;box-sizing:border-box;background:var(--bg)}.rule-desk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 10px;padding:12px 4px;max-width:520px;margin:0 auto}.rule-icon{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:6px 2px;color:var(--text);font:inherit;-webkit-tap-highlight-color:transparent}.rule-ic{width:62px;height:62px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--panel);box-shadow:var(--shadow);border:1px solid var(--border)}.rule-lbl{font-size:12px;text-align:center;line-height:1.25;color:var(--text)}
+/* ===== Навигация в шапке (стрелки + надпись) ===== */
+.topbar-nav{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:66%;pointer-events:none}
+.topbar-nav>*{pointer-events:auto}
+.topbar-title{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:14px;letter-spacing:.02em;color:var(--text);text-align:center;line-height:1.15;max-width:34vw}
+.topbar-arrow{display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--accent);padding:7px;border-radius:9px;cursor:pointer;flex:0 0 auto;transition:background .15s ease,transform .15s ease}
+.topbar-arrow:hover{background:var(--accent-soft)}
+.topbar-arrow:active{transform:scale(.9)}
+@media(max-width:520px){.topbar-title{font-size:12px;max-width:38vw}.topbar-arrow{padding:5px}}
+
+/* ===== Страница «Правило»: папки и перетаскивание ===== */
+.rule-icon{cursor:grab;touch-action:none;transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .18s ease,background .18s ease}
+.rule-icon:active{cursor:grabbing}
+.rule-icon.rule-drag{opacity:.9;transform:scale(1.09);position:relative;z-index:3;border-radius:20px;background:var(--panel);box-shadow:0 10px 26px #0003}
+.rule-ic-folder{padding:6px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;background:var(--sidebar)}
+.rule-folder-cell{display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;background:var(--panel);border-radius:8px;width:100%;height:100%}
+.rule-hint{grid-column:1/-1;font-size:11px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.35}
+.folder-panel{width:min(520px,100%);max-height:min(80vh,720px)}
+.folder-body{padding:16px 8px}
+.folder-body .rule-desk-grid{max-width:none}
+
+/* ===== Рядовое чтение: группы и подписи места ===== */
+.bg-read-group{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.bg-read-title{font-weight:600;font-size:14px;margin-bottom:2px}
+.bg-read-liturgy{font-size:11.5px;color:var(--muted);margin-bottom:9px}
+.bg-read-refs{display:flex;flex-wrap:wrap;gap:8px}
+.bg-read-ref{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:8px 13px;color:var(--text);cursor:pointer;font:inherit;text-align:left;transition:border-color .15s ease,color .15s ease}
+.bg-read-ref-label{font-size:13.5px;font-weight:600}
+.bg-read-ref-where{font-size:11px;color:var(--muted);line-height:1.2}
+.bg-read-ref:hover{border-color:var(--accent)}
+.bg-read-ref:hover .bg-read-ref-label{color:var(--accent)}
+
+/* ===== Аудиоплеер молитвенного правила ===== */
+.bg-audio{padding:8px 14px}
+.bg-audio-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.bg-audio-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--accent);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bg-audio-btn:disabled{opacity:.35;cursor:default}
+.bg-audio .rule-audio-caption{margin:0;font-size:12px;flex:1 1 auto;text-align:center}
+
+/* ===== Плавные переходы страниц и окон ===== */
+@keyframes bgPageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bgFadeIn{from{opacity:0}to{opacity:1}}
+.layout,.splash,.rule-desk{animation:bgPageIn .24s ease-out}
+.menu-backdrop,.modal-backdrop{animation:bgFadeIn .18s ease-out}
+@media (prefers-reduced-motion: reduce){.layout,.splash,.rule-desk,.menu-backdrop,.modal-backdrop{animation:none}}
+
+/* hide duplicate female-variant prayers; show male variant only */
+.worship-content section.type-female{display:none!important}
+
+/* topbar: ghost spacer keeps title centred on the "Чти" page */
+.topbar-arrow-ghost{display:block;width:28px;height:28px;flex:0 0 auto}
+/* rule desk: align cells to the bottom edge */
+.rule-desk-grid{align-items:stretch}
+.rule-icon{justify-content:flex-end}
+.rule-lbl{min-height:30px;display:flex;align-items:flex-end;justify-content:center}
+
+.rule-folder-cell svg{width:100%;height:100%;display:block}
+.rule-ic svg{display:block}

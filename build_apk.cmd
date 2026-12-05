@@ -24,7 +24,7 @@ set "ALIGNED=%OUT_DIR%\bogosluzhenie_%VER%_aligned.apk"
 set "SIGNED=%OUT_DIR%\bogosluzhenie_%VER%_release.apk"
 
 echo [1/4] Сборка APK из "%SRC%" ...
-java -jar D:\Koda Desktop\BoSe\apktool.jar b "%SRC%" -o "%UNSIGNED%"
+java -jar "%~dp0apktool.jar" b "%SRC%" -o "%UNSIGNED%"
 if errorlevel 1 (echo ОШИБКА сборки & exit /b 1)
 
 echo [2/4] Zipalign ...
