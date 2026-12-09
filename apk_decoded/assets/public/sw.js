@@ -1,5 +1,5 @@
 /* Service worker: офлайн-оболочка + кэш последних загруженных служб. */
-const VERSION = 'v71-nav73';
+const VERSION = 'v83-nav82';
 const SHELL_CACHE = `bogosluzheniya-shell-${VERSION}`;
 const DATA_CACHE = `bogosluzheniya-data-${VERSION}`;
 const SHELL = [
@@ -61,6 +61,12 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/azbyka/')) {
     // Тексты служб: свежая версия из сети, офлайн — последняя сохранённая.
+    event.respondWith(networkFirst(req, DATA_CACHE));
+    return;
+  }
+
+  if (url.pathname.startsWith('/radiovera/')) {
+    // Аудио Радио Вера: всегда из сети (прокси), кэш — только как офлайн-запас.
     event.respondWith(networkFirst(req, DATA_CACHE));
     return;
   }
