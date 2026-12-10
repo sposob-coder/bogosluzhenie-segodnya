@@ -69,6 +69,8 @@ jobs:
         run: |
           $v = "${{ steps.ver.outputs.version }}"
           Copy-Item "out/bogosluzhenie_${v}_release.apk" "out/bogosluzhenie_segodnya_v${v}.apk"
+          # ASCII-имя для ассета: кириллицу GitHub CLI/API иногда искажает.
+          Copy-Item "ИНСТРУКЦИЯ.md" "out/INSTRUKCIYA.md"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -78,4 +80,4 @@ jobs:
           generate_release_notes: true
           files: |
             out/bogosluzhenie_segodnya_v${{ steps.ver.outputs.version }}.apk
-            ИНСТРУКЦИЯ.md
+            out/INSTRUKCIYA.md
