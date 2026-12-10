@@ -37,6 +37,8 @@ const REPLACEMENTS = [
   ["'/icons/", `'${base}/icons/`],
   ['"/sw.js"', `"${base}/sw.js"`],
   ["'/sw.js'", `'${base}/sw.js'`],
+  ['"/index.html"', `"${base}/index.html"`],
+  ["'/index.html'", `'${base}/index.html'`],
   ['"/manifest.webmanifest"', `"${base}/manifest.webmanifest"`],
   ["'/manifest.webmanifest'", `'${base}/manifest.webmanifest'`],
   ['"start_url": "/"', `"start_url": "${base}/"`],
