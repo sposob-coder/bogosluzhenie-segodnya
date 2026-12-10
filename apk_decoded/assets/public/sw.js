@@ -1,5 +1,5 @@
 /* Service worker: офлайн-оболочка + кэш последних загруженных служб. */
-const VERSION = 'v193-nav82';
+const VERSION = 'v194-nav82';
 const SHELL_CACHE = `bogosluzheniya-shell-${VERSION}`;
 const DATA_CACHE = `bogosluzheniya-data-${VERSION}`;
 const SHELL = [
@@ -59,22 +59,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/azbyka/')) {
+  // includes(), а не startsWith('/'): на GitHub Pages приложение живёт в
+  // подпапке /<repo>/, и абсолютные пути в запросах начинаются с неё.
+  if (url.pathname.includes('/azbyka/')) {
     // Тексты служб: свежая версия из сети, офлайн — последняя сохранённая.
     event.respondWith(networkFirst(req, DATA_CACHE));
     return;
   }
 
-  if (url.pathname.startsWith('/radiovera/')) {
+  if (url.pathname.includes('/radiovera/')) {
     // Аудио Радио Вера: всегда из сети (прокси), кэш — только как офлайн-запас.
     event.respondWith(networkFirst(req, DATA_CACHE));
     return;
   }
 
-  if (req.mode === 'navigate') {
-    event.respondWith(networkFirst(req, SHELL_CACHE));
+  if (url.pathname.includes('/assets/audio/')) {
+    // Большие аудиофайлы: из кэша, чтобы не тратить трафик.
+    event.respondWith(cacheFirst(req, SHELL_CACHE));
     return;
   }
 
-  event.respondWith(cacheFirst(req, SHELL_CACHE));
+  // Всё остальное — сеть в приоритете, кэш только как офлайн-запас.
+  // Раньше здесь был cacheFirst, и ассеты с неизменными именами «залипали»
+  // на старой версии даже после деплоя новой.
+  event.respondWith(networkFirst(req, SHELL_CACHE));
 });

@@ -10,6 +10,7 @@
  *   - apk_decoded/apktool.yml
  *   - APP_VERSION в web/ и apk-бандлах
  *   - VERSION в обоих sw.js
+ *   - ?v=<версия> у входных JS/CSS в index.html (сброс кэша у пользователей)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +40,12 @@ vj.version = version;
 vj.released = released;
 if (notes) vj.notes = notes;
 fs.writeFileSync(vf, JSON.stringify(vj, null, 2) + '\n', 'utf8');
+
+// package.json
+const pf = p('package.json');
+const pkg = JSON.parse(fs.readFileSync(pf, 'utf8'));
+pkg.version = version;
+fs.writeFileSync(pf, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
 
 // AndroidManifest.xml
 const mf = p('apk_decoded/AndroidManifest.xml');
@@ -70,6 +77,13 @@ for (const f of ['web/sw.js', 'apk_decoded/assets/public/sw.js']) {
   let s = fs.readFileSync(p(f), 'utf8');
   s = s.replace(/const VERSION = '[^']*';/, `const VERSION = '${sw}';`);
   fs.writeFileSync(p(f), s, 'utf8');
+}
+
+// index.html: версия в ссылках на входные файлы — гарантированный сброс кэша
+for (const f of ['web/index.html', 'apk_decoded/assets/public/index.html']) {
+  let html = fs.readFileSync(p(f), 'utf8');
+  html = html.replace(/(\/assets\/index-NAV82\.(?:js|css))(?:\?v=[^"']*)?/g, `$1?v=${version}`);
+  fs.writeFileSync(p(f), html, 'utf8');
 }
 
 console.log(JSON.stringify({ version, versionCode: code, sw, released, notes }, null, 2));
