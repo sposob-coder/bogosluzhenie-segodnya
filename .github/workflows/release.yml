@@ -97,8 +97,16 @@ jobs:
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
             gh release create $tag $apk $doc --title $tag --notes $notes --latest
+            if ($LASTEXITCODE -ne 0) { throw 'Создание релиза не удалось' }
           } else {
             gh release upload $tag $apk $doc --clobber
-            gh release edit $tag --notes $notes --latest
+            if ($LASTEXITCODE -ne 0) { throw 'Загрузка файлов релиза не удалась' }
+            # Заметки и флаг latest — не критичны: API иногда отдаёт 500.
+            for ($i = 1; $i -le 3; $i++) {
+              gh release edit $tag --notes $notes --latest
+              if ($LASTEXITCODE -eq 0) { break }
+              Write-Warning "gh release edit: попытка $i не удалась, повтор через 5 с"
+              Start-Sleep -Seconds 5
+            }
+            if ($LASTEXITCODE -ne 0) { Write-Warning 'Не удалось обновить заметки релиза (файлы загружены)' }
           }
-          if ($LASTEXITCODE -ne 0) { throw 'Публикация релиза не удалась' }
