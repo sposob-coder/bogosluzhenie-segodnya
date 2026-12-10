@@ -85,6 +85,8 @@ node tools/bump_version.mjs 1.9.3 --notes "Что нового"
 
 Релиз автоматизирован: пуш тега `v1.9.3` запускает
 `.github/workflows/release.yml` — сборка APK и публикация GitHub Release.
+Тот же workflow можно запустить вручную (Actions → Release APK → Run
+workflow), указав версию без префикса `v`; заметки берутся из `version.json`.
 Для CI нужны секреты:
 
 - `KEYSTORE_BASE64` — `release-keystore.jks` в base64;
