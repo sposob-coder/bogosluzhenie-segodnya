@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    { "source": "/azbyka", "destination": "https://azbyka.ru/" },
+    { "source": "/azbyka/(.*)", "destination": "https://azbyka.ru/$1" },
+    { "source": "/radiovera/(.*)", "destination": "https://radiovera.ru/$1" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json" }
+      ]
+    }
+  ]
+}

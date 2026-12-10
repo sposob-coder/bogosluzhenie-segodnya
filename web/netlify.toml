@@ -1,0 +1,17 @@
+# Конфигурация Netlify для "Богослужение сегодня" (веб-версия).
+# Прокси /azbyka/* -> https://azbyka.ru/* описан в файле _redirects.
+
+[build]
+  publish = "."
+
+# Расширенные заголовки: sw.js и манифест не кэшируем агрессивно.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

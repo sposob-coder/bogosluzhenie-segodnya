@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1e9d6" />
+    <meta name="google" content="notranslate" />
+    <meta name="description" content="Православное богослужение на каждый день: вечерня, утреня, часы, литургия, чтения, тропари и молитвенное правило." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Богослужения" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>Богослужение сегодня</title>
+    <script type="module" crossorigin src="/assets/index-NAV82.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-NAV82.css">
+    <style>
+      #ios-install-tip{position:fixed;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:9999;display:none;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:#fffdf7;color:#3a3126;border:1px solid #e2d6bd;box-shadow:0 10px 30px #0002;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+      #ios-install-tip.is-on{display:flex;animation:iosTipIn .28s ease-out}
+      #ios-install-tip b{font-weight:600}
+      #ios-install-tip .ios-tip-ico{flex:0 0 auto;font-size:18px;line-height:1.1}
+      #ios-install-tip .ios-tip-text{flex:1 1 auto}
+      #ios-install-tip button{flex:0 0 auto;border:0;background:#efe6d3;color:#5b4b32;width:26px;height:26px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer}
+      @keyframes iosTipIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+      @media (prefers-reduced-motion: reduce){#ios-install-tip.is-on{animation:none}}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="ios-install-tip" role="note" aria-label="Как установить приложение на iPhone">
+      <span class="ios-tip-ico" aria-hidden="true">⬆︎</span>
+      <span class="ios-tip-text">Чтобы добавить на iPhone: нажмите <b>«Поделиться»</b> в Safari, затем <b>«На экран „Домой“»</b>.</span>
+      <button type="button" id="ios-install-tip-close" aria-label="Скрыть подсказку">✕</button>
+    </div>
+    <script>
+      (function () {
+        try {
+          var ua = navigator.userAgent || '';
+          var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua);
+          var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+          var dismissedAt = Number(localStorage.getItem('bg_ios_tip_dismissed') || 0);
+          var hidden = dismissedAt && Date.now() - dismissedAt < 30 * 24 * 3600 * 1000;
+          if (!isIOS || !isSafari || standalone || hidden) return;
+          var tip = document.getElementById('ios-install-tip');
+          var close = document.getElementById('ios-install-tip-close');
+          if (!tip || !close) return;
+          setTimeout(function () { tip.classList.add('is-on'); }, 1200);
+          var hide = function (remember) {
+            tip.classList.remove('is-on');
+            if (remember) { try { localStorage.setItem('bg_ios_tip_dismissed', String(Date.now())); } catch (e) {} }
+          };
+          close.addEventListener('click', function () { hide(true); });
+          setTimeout(function () { hide(false); }, 20000);
+        } catch (e) {}
+      })();
+    </script>
+  </body>
+</html>

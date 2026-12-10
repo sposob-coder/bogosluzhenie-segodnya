@@ -1,0 +1,18 @@
+{
+  "name": "bogosluzhenie-segodnya",
+  "version": "1.9.2",
+  "private": true,
+  "description": "Богослужение сегодня — Android APK + веб-версия",
+  "scripts": {
+    "start": "node tools/server.js",
+    "serve": "node tools/server.js",
+    "build": "node tools/build_assets.mjs",
+    "bump": "node tools/bump_version.mjs",
+    "audio": "node tools/compress_audio.mjs",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

@@ -116,3 +116,14 @@ enter.txt
 gh_auth.log
 gh_auth_err.log
 auth_token.txt
+
+# ============================================================
+#  Локальные бэкапы, архивы и артефакты тестов
+# ============================================================
+_archive/
+_backup_assets/
+_backup_audio/
+test-results/
+playwright-report/
+blob-report/
+web/downloads/

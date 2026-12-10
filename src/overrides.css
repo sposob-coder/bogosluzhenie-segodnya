@@ -1,0 +1,43 @@
+/* ===== NAV82b: центрирование шапки, подвал внизу страницы, крупная панель закладок ===== */
+
+/* Шапка: заголовок строго по центру на всех страницах, один стиль */
+.topbar-arrow-ghost{width:32px!important;min-width:32px!important;height:32px!important}
+.topbar-nav .topbar-title{max-width:min(60vw,520px)}
+.topbar-nav .topbar-title-btn{padding:6px 10px}
+@media (max-width:880px){
+  .topbar-nav .topbar-title{font-size:13px;max-width:min(56vw,300px)}
+}
+
+/* Подвал страницы последования: не плавает, стоит в конце страницы */
+.service-footer{position:relative!important;bottom:auto!important;margin-top:42px!important}
+@media (min-width:881px){
+  .main-content{padding-bottom:28px!important}
+}
+@media (max-width:880px){
+  .service-footer{position:relative!important;bottom:auto!important;margin-top:30px!important}
+}
+
+/* Выезжающая свайпом справа панель закладок — крупнее */
+.bookmark-strip{right:58px!important;gap:8px!important}
+.bookmark-strip .bm-list{width:46px!important;max-width:none!important;max-height:64vh!important;padding:8px 6px!important;border-radius:12px!important}
+.bookmark-strip:hover .bm-list,.bookmark-strip.expanded .bm-list{width:min(320px,42vw)!important;max-width:min(320px,42vw)!important}
+.bookmark-strip:hover .bm-label,.bookmark-strip.expanded .bm-label{max-width:270px!important}
+.bm-item{padding:9px 8px!important;font-size:13.5px!important;gap:10px!important;border-radius:8px!important}
+.bm-num{flex:0 0 26px!important;height:26px!important;font-size:12px!important}
+.bm-toggle{width:34px!important;height:34px!important}
+.bm-close{width:28px!important;height:28px!important}
+
+@media (max-width:880px){
+  .bookmark-strip{right:10px!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+  .bookmark-strip .bm-list{max-height:58vh!important}
+  .bookmark-strip:hover .bm-list,.bookmark-strip.expanded .bm-list{width:min(320px,86vw)!important;max-width:min(320px,86vw)!important}
+  .bookmark-strip:hover .bm-label,.bookmark-strip.expanded .bm-label{max-width:min(270px,74vw)!important}
+  .bm-item{padding:11px 10px!important;font-size:14.5px!important}
+  .bm-num{flex:0 0 28px!important;height:28px!important;font-size:13px!important}
+}
+
+/* Боковое меню-шторка: просторнее на телефоне */
+@media (max-width:880px){
+  .menu-drawer{max-height:min(84vh,760px)!important}
+  .menu-item{padding:15px 20px!important;font-size:15.5px!important}
+}

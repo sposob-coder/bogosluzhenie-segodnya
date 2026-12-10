@@ -5,19 +5,20 @@ rem  Использование: build_apk.cmd <папка_разобранны�
 rem  Пример: build_apk.cmd apk_decoded 1.1
 rem ============================================================
 setlocal
-set "SDK=D:\Android\Sdk"
+set "ROOT=%~dp0"
+if not defined SDK set "SDK=D:\Android\Sdk"
 set "BT=%SDK%\build-tools\36.0.0"
-set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
-set "KS=D:\Koda Desktop\BoSe\release-keystore.jks"
-set "KSPASS=q1e2iFUGPqdqzDhxnQyfTw"
-set "ALIAS=release"
+if not defined JAVA_HOME set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
+if not defined KS set "KS=%ROOT%release-keystore.jks"
+if not defined KSPASS set "KSPASS=q1e2iFUGPqdqzDhxnQyfTw"
+if not defined ALIAS set "ALIAS=release"
 
 set "SRC=%~1"
 set "VER=%~2"
 if "%SRC%"=="" set "SRC=apk_decoded"
 if "%VER%"=="" set "VER=1.1"
 
-set "OUT_DIR=D:\Koda Desktop\BoSe\out"
+set "OUT_DIR=%ROOT%out"
 if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 set "UNSIGNED=%OUT_DIR%\bogosluzhenie_%VER%_unsigned.apk"
 set "ALIGNED=%OUT_DIR%\bogosluzhenie_%VER%_aligned.apk"
