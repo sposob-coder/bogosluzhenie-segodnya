@@ -83,11 +83,22 @@ jobs:
           Copy-Item "ИНСТРУКЦИЯ.md" "out/INSTRUKCIYA.md"
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.ver.outputs.version }}
-          name: v${{ steps.ver.outputs.version }}
-          generate_release_notes: true
-          files: |
-            out/bogosluzhenie_segodnya_v${{ steps.ver.outputs.version }}.apk
-            out/INSTRUKCIYA.md
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $tag = "v$v"
+          $apk = "out/bogosluzhenie_segodnya_v$v.apk"
+          $doc = "out/INSTRUKCIYA.md"
+          $notes = (Get-Content version.json -Raw | ConvertFrom-Json).notes
+          if (-not $notes) { $notes = "Версия $v" }
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $apk $doc --title $tag --notes $notes --latest
+          } else {
+            gh release upload $tag $apk $doc --clobber
+            gh release edit $tag --notes $notes --latest
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Публикация релиза не удалась' }
