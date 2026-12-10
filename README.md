@@ -11,7 +11,7 @@
 | Параметр | Значение |
 |---|---|
 | Пакет | `org.azbyka.worships` |
-| Версия | 1.9.2 (versionCode 11) |
+| Версия | 1.9.3 (versionCode 12) |
 | Min SDK | 24 (Android 7.0) |
 | Target SDK | 36 (Android 16) |
 | Фреймворк | Capacitor 5.x |
@@ -56,10 +56,10 @@ npm run verify:web          # проверить ссылки и целостн�
 Сборка APK (Windows, нужны JDK 17 и Android SDK build-tools 36):
 
 ```cmd
-build_apk.cmd apk_decoded 1.9.2
+build_apk.cmd apk_decoded 1.9.3
 ```
 
-Готовый файл: `out/bogosluzhenie_1.9.2_release.apk`.
+Готовый файл: `out/bogosluzhenie_1.9.3_release.apk`.
 
 ## Как менять интерфейс
 
