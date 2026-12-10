@@ -9,6 +9,8 @@
     "build": "node tools/build_assets.mjs",
     "bump": "node tools/bump_version.mjs",
     "audio": "node tools/compress_audio.mjs",
+    "verify:web": "node tools/verify_web.mjs",
+    "pages": "node tools/prepare_pages.mjs",
     "test": "playwright test",
     "test:headed": "playwright test --headed"
   },

@@ -34,6 +34,8 @@
 │   ├── build_assets.mjs         — собрать бандл из src/
 │   ├── bump_version.mjs         — поднять версию во всех файлах
 │   ├── compress_audio.mjs       — сжатие mp3/m4a
+│   ├── verify_web.mjs           — проверка ссылок и файлов веб-версии
+│   ├── prepare_pages.mjs        — сборка web/ для GitHub Pages (подпапка)
 │   ├── server.js                — локальный сервер + прокси azbyka/radiovera
 │   └── start_web.cmd            — сервер + временный HTTPS-туннель
 ├── tests/                       — Playwright smoke-тесты
@@ -48,6 +50,7 @@
 npm install                 # только Playwright для тестов
 npm start                   # http://localhost:3000
 npm test                    # smoke-тесты (используют установленный Chrome)
+npm run verify:web          # проверить ссылки и целостность web/
 ```
 
 Сборка APK (Windows, нужны JDK 17 и Android SDK build-tools 36):
@@ -88,9 +91,19 @@ node tools/bump_version.mjs 1.9.3 --notes "Что нового"
 - `KEYSTORE_PASS` — пароль ключа.
 
 Веб-версия деплоится на GitHub Pages workflow `pages.yml` при изменениях в
-`web/`. Для работы загрузки текстов через прокси `azbyka.ru` используйте
+`web/`. В настройках репозитория включите **Settings → Pages → Source:
+GitHub Actions**. Workflow сам подставляет префикс подпапки репозитория
+(`tools/prepare_pages.mjs`) и проверяет сборку локально:
+
+```bash
+node tools/prepare_pages.mjs out/site /имя-репозитория
+```
+
+Для работы загрузки текстов через прокси `azbyka.ru` используйте
 Netlify/Vercel (`web/_redirects`, `web/vercel.json`) — GitHub Pages прокси не
-поддерживает.
+поддерживает, поэтому на Pages доступны офлайн-тексты, библия, псалтирь и
+молитвенные правила, а живые богослужения подгружаются только при наличии
+прокси.
 
 ## Обновление внутри приложения
 
