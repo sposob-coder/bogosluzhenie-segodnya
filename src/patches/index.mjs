@@ -1,5 +1,7 @@
 import { apply as header } from './header.mjs';
 import { apply as ruleGroup } from './rule-group.mjs';
+import { apply as prayerCanons } from './prayer-canons.mjs';
+import { apply as nestedFolders } from './nested-folders.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
 import { apply as qrLinks, APK_QR_MARKER, WEB_QR_MARKER } from './qr-links.mjs';
 import { apply as updateBanner } from './update-banner.mjs';
@@ -22,6 +24,16 @@ export const patches = [
     name: 'rule-group',
     apply: ruleGroup,
     markers: ['"id":"svc-group"', 'Последование богослужения', '"id":"moleben"'],
+  },
+  {
+    name: 'prayer-canons',
+    apply: prayerCanons,
+    markers: ['"id":"kanony"', '"id":"kanony-all"', 'kanon-pokayannyj', 'media.azbyka.ru'],
+  },
+  {
+    name: 'nested-folders',
+    apply: nestedFolders,
+    markers: ['b.kind==="folder"?u(F)', 'acc.concat(b.items||[])'],
   },
   {
     name: 'sw-update',
