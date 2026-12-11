@@ -11,7 +11,7 @@
 | Параметр | Значение |
 |---|---|
 | Пакет | `org.azbyka.worships` |
-| Версия | 1.9.4 (versionCode 13) |
+| Версия | 1.9.6 (versionCode 15) |
 | Min SDK | 24 (Android 7.0) |
 | Target SDK | 36 (Android 16) |
 | Фреймворк | Capacitor 5.x |
@@ -58,16 +58,16 @@ npm run verify:web          # проверить ссылки и целостн�
 
 ```cmd
 set KSPASS=ваш_пароль
-build_apk.cmd apk_decoded 1.9.4
+build_apk.cmd apk_decoded 1.9.6
 ```
 
 Сборка APK (Windows, нужны JDK 17 и Android SDK build-tools 36):
 
 ```cmd
-build_apk.cmd apk_decoded 1.9.4
+build_apk.cmd apk_decoded 1.9.6
 ```
 
-Готовый файл: `out/bogosluzhenie_1.9.4_release.apk`.
+Готовый файл: `out/bogosluzhenie_1.9.6_release.apk`.
 
 ## Как менять интерфейс
 
@@ -95,14 +95,14 @@ smoke-тесты.
 ## Версии и релиз
 
 ```bash
-node tools/bump_version.mjs 1.9.4 --notes "Что нового"
+node tools/bump_version.mjs 1.9.6 --notes "Что нового"
 ```
 
 Скрипт обновляет `version.json`, `AndroidManifest.xml`, `apktool.yml`,
 `APP_VERSION` в бандлах и `VERSION` в service worker. Повторный запуск с той же
 версией не увеличивает `versionCode`.
 
-Релиз автоматизирован: пуш тега `v1.9.4` запускает
+Релиз автоматизирован: пуш тега `v1.9.6` запускает
 `.github/workflows/release.yml` — сборка APK и публикация GitHub Release.
 Тот же workflow можно запустить вручную (Actions → Release APK → Run
 workflow), указав версию без префикса `v`; заметки берутся из `version.json`.
