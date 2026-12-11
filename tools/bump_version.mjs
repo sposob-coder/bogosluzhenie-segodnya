@@ -5,7 +5,7 @@
  *   node tools/bump_version.mjs 1.9.2 --sw v84-nav82 --notes "Что нового"
  *
  * Обновляет:
- *   - version.json (version, released, notes)
+ *   - version.json и его копию web/version.json (version, released, notes)
  *   - package.json и package-lock.json
  *   - apk_decoded/AndroidManifest.xml (versionCode +1, versionName)
  *   - apk_decoded/apktool.yml
@@ -41,6 +41,11 @@ vj.version = version;
 vj.released = released;
 if (notes) vj.notes = notes;
 fs.writeFileSync(vf, JSON.stringify(vj, null, 2) + '\n', 'utf8');
+
+// Копия для веб-хостинга. Приложение запрашивает version.json со своего
+// домена, а корневой файл репозитория на GitHub Pages и Vercel недоступен —
+// без этой копии баннер обновления в вебе не появляется никогда.
+fs.writeFileSync(p('web/version.json'), JSON.stringify(vj, null, 2) + '\n', 'utf8');
 
 // package.json
 const pf = p('package.json');

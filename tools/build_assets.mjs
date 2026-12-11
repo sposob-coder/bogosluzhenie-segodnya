@@ -79,6 +79,18 @@ for (const f of cssTargets) fs.writeFileSync(f, css, 'utf8');
 // sw.js — источник истины в web/. В APK он должен попадать копией, иначе
 // правки service worker не доезжают до приложения (так и случилось при
 // первой сборке APK: в ней остался старый sw.js без таймаута).
+// version.json: корневой файл — источник истины, web/version.json нужен
+// хостингу (Pages/Vercel не отдают файлы из корня репозитория).
+const vjSrc = p('version.json');
+const vjDst = p('web/version.json');
+if (fs.existsSync(vjSrc)) {
+  const vj = fs.readFileSync(vjSrc, 'utf8');
+  if (!fs.existsSync(vjDst) || fs.readFileSync(vjDst, 'utf8') !== vj) {
+    fs.writeFileSync(vjDst, vj, 'utf8');
+    console.log('[build] version.json синхронизирован в web/');
+  }
+}
+
 const swSrc = p('web/sw.js');
 const swDst = p('apk_decoded/assets/public/sw.js');
 if (fs.existsSync(swSrc)) {

@@ -1,6 +1,7 @@
 import { apply as header } from './header.mjs';
 import { apply as ruleGroup } from './rule-group.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
+import { apply as qrLinks, APK_QR_MARKER, WEB_QR_MARKER } from './qr-links.mjs';
 import { apply as updateBanner } from './update-banner.mjs';
 
 /**
@@ -31,5 +32,11 @@ export const patches = [
     name: 'update-banner',
     apply: updateBanner,
     markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp'],
+  },
+  {
+    name: 'qr-links',
+    apply: qrLinks,
+    // Маркер — начало base64 новой картинки: если замена не прошла, его не будет.
+    markers: [APK_QR_MARKER, WEB_QR_MARKER],
   },
 ];

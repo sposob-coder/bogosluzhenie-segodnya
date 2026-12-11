@@ -79,6 +79,9 @@ jobs:
         run: |
           $v = "${{ steps.ver.outputs.version }}"
           Copy-Item "out/bogosluzhenie_${v}_release.apk" "out/bogosluzhenie_segodnya_v${v}.apk"
+          # Стабильное имя: по нему QR-код в настройках всегда скачивает
+          # APK последнего релиза через /releases/latest/download/...
+          Copy-Item "out/bogosluzhenie_${v}_release.apk" "out/bogosluzhenie_segodnya.apk"
           # ASCII-имя для ассета: кириллицу GitHub CLI/API иногда искажает.
           Copy-Item "ИНСТРУКЦИЯ.md" "out/INSTRUKCIYA.md"
 
@@ -90,17 +93,18 @@ jobs:
           $v = "${{ steps.ver.outputs.version }}"
           $tag = "v$v"
           $apk = "out/bogosluzhenie_segodnya_v$v.apk"
+          $apkStable = "out/bogosluzhenie_segodnya.apk"
           $doc = "out/INSTRUKCIYA.md"
           $notes = (Get-Content version.json -Raw | ConvertFrom-Json).notes
           if (-not $notes) { $notes = "Версия $v" }
 
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag $apk $doc --title $tag --notes $notes --latest
+            gh release create $tag $apk $apkStable $doc --title $tag --notes $notes --latest
             if ($LASTEXITCODE -ne 0) { throw 'Создание релиза не удалось' }
           } else {
             # Релиз уже есть (пересборка той же версии) — только обновляем файлы.
-            gh release upload $tag $apk $doc --clobber
+            gh release upload $tag $apk $apkStable $doc --clobber
             if ($LASTEXITCODE -ne 0) { throw 'Загрузка файлов релиза не удалась' }
           }
           exit 0

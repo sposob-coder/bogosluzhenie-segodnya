@@ -1,6 +1,6 @@
 {
-  "version": "1.9.5",
+  "version": "1.9.6",
   "released": "2026-12-11",
-  "notes": "Исправлено залипание страницы при медленной сети (таймаут service worker), воспроизводимая сборка, CI-проверки, лицензия MIT на код.",
+  "notes": "QR-коды ведут на APK последнего релиза и на актуальную веб-версию; version.json отдаётся с сайта, баннер обновления работает в вебе.",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest"
 }
