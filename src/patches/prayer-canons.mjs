@@ -50,28 +50,27 @@ const TITLES = {
   'kanony-all': 'Три канона (объединённые)',
 };
 
-// Аудио: записи с азбуки. Файлы большие (13–58 МБ), поэтому не кладём их в
-// репозиторий и в APK, а ссылаемся на источник — так же, как текст канонов
-// подгружается с азбуки.
+// Аудио: записи с азбуки, сжатые tools/compress_audio.mjs (mono 56 kbps)
+// и лежащие локально в assets/audio — как mr-NN.mp3 у остальных молитв.
 const AUDIO = {
   'kanon-pokayannyj': {
     src:
-      'https://media.azbyka.ru/audio/Molitvy-i-bogosluzhenija/ko_svyatomy_prichacheniyu/prichastie/13-Kanon_pokayannyj_ko_Gospodu_Iisusu_Hristu.mp3',
+      '/assets/audio/kanon-pokayannyj.mp3',
     caption: 'Канон покаянный ко Господу Иисусу Христу · аудиозапись',
   },
   'kanon-bogorodice': {
     src:
-      'https://media.azbyka.ru/audio/Molitvy-i-bogosluzhenija/ko_svyatomy_prichacheniyu/prichastie/14-kanon-molebnyj-ko-presvjatoj-bogoroditse-karpunin.mp3',
+      '/assets/audio/kanon-bogorodice.mp3',
     caption: 'Канон молебный ко Пресвятой Богородице · аудиозапись',
   },
   'kanon-angelu': {
     src:
-      'https://media.azbyka.ru/audio/Molitvy-i-bogosluzhenija/ko_svyatomy_prichacheniyu/prichastie/15-kanon-angelu-hranitelju-karpunin.mp3',
+      '/assets/audio/kanon-angelu.mp3',
     caption: 'Канон Ангелу Хранителю · аудиозапись',
   },
   'kanony-all': {
     src:
-      'https://media.azbyka.ru/audio/Molitvy-i-bogosluzhenija/ko_svyatomy_prichacheniyu/prichastie/31_ermakov-tri-kanona-sovmeshhennye.mp3',
+      '/assets/audio/kanony-all.mp3',
     caption: 'Три канона совмещённые · аудиозапись',
   },
 };

@@ -36,7 +36,7 @@ let count = 0;
 for (const t of targets) {
   const audioDir = p(t.dir, 'audio');
   if (fs.existsSync(audioDir)) {
-    for (const name of fs.readdirSync(audioDir).filter((n) => /^mr-\d+\.mp3$/.test(n))) {
+    for (const name of fs.readdirSync(audioDir).filter((n) => /^(mr-\d+|kanon[a-z-]*)\.mp3$/.test(n))) {
       const file = path.join(audioDir, name);
       const tmp = file + '.tmp.mp3';
       if (!dry) {

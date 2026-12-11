@@ -28,7 +28,7 @@ export const patches = [
   {
     name: 'prayer-canons',
     apply: prayerCanons,
-    markers: ['"id":"kanony"', '"id":"kanony-all"', 'kanon-pokayannyj', 'media.azbyka.ru'],
+    markers: ['"id":"kanony"', '"id":"kanony-all"', 'kanon-pokayannyj', 'assets/audio/kanon-pokayannyj.mp3'],
   },
   {
     name: 'nested-folders',
