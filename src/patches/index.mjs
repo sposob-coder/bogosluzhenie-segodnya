@@ -1,6 +1,7 @@
 import { apply as header } from './header.mjs';
 import { apply as ruleGroup } from './rule-group.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
+import { apply as updateBanner } from './update-banner.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -25,5 +26,10 @@ export const patches = [
     name: 'sw-update',
     apply: swUpdate,
     markers: ['NAV82_SW_UPDATE', 'updateViaCache:"none"'],
+  },
+  {
+    name: 'update-banner',
+    apply: updateBanner,
+    markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp'],
   },
 ];

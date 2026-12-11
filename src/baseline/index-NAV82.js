@@ -147,6 +147,29 @@ function tv(){const[e,t]=S.useState(wl),[n,r]=S.useState("vespers"),[l,i]=S.useS
     for(var i=0;i<3;i++){var d=(A[i]||0)-(B[i]||0);if(d)return d>0?1:-1}
     return 0;
   }
+  /* NAV82_UPDATE_BANNER: «Обновить» обновляет веб-версию, а не ведёт на GitHub */
+  function isNativeApp(){
+    try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}
+  }
+  function hardReload(){
+    var go=function(){location.replace(location.pathname+"?_v="+Date.now())};
+    try{
+      var jobs=[];
+      if("serviceWorker" in navigator){
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+          return Promise.all(rs.map(function(r){return r.unregister()}));
+        }));
+      }
+      if(window.caches&&caches.keys){
+        jobs.push(caches.keys().then(function(ks){
+          return Promise.all(ks.map(function(k){return caches.delete(k)}));
+        }));
+      }
+      if(!jobs.length){go();return}
+      Promise.all(jobs).then(go,go);
+      setTimeout(go,1500);
+    }catch(e){go()}
+  }
   function banner(j){
     if(document.getElementById("app-update-banner"))return;
     var d=document.createElement("div");d.id="app-update-banner";
@@ -154,11 +177,20 @@ function tv(){const[e,t]=S.useState(wl),[n,r]=S.useState("vespers"),[l,i]=S.useS
     var t=document.createElement("div");t.style.cssText="flex:1";
     t.textContent="Доступна версия "+j.version+(j.notes?" — "+j.notes:"");
     d.appendChild(t);
-    if(j.url){
+    var btnStyle="background:#f59e0b;color:#111827;border:0;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none";
+    if(isNativeApp()&&j.url){
       var a=document.createElement("a");a.href=j.url;a.target="_blank";a.rel="noopener";
-      a.textContent="Обновить";
-      a.style.cssText="background:#f59e0b;color:#111827;border-radius:8px;padding:8px 12px;font-weight:600;text-decoration:none;white-space:nowrap";
+      a.textContent="Обновить";a.style.cssText=btnStyle;
       d.appendChild(a);
+    }else{
+      var b=document.createElement("button");b.type="button";b.textContent="Обновить";
+      b.style.cssText=btnStyle;
+      b.onclick=function(){
+        b.disabled=true;b.textContent="Обновляем…";
+        try{localStorage.removeItem("bogosluzheniya_update_dismissed")}catch(e){}
+        hardReload();
+      };
+      d.appendChild(b);
     }
     var x=document.createElement("button");x.type="button";x.textContent="\u00d7";x.setAttribute("aria-label","Закрыть");
     x.style.cssText="background:transparent;border:0;color:#94a3b8;font-size:22px;line-height:1;padding:2px 6px;cursor:pointer";
@@ -166,17 +198,33 @@ function tv(){const[e,t]=S.useState(wl),[n,r]=S.useState("vespers"),[l,i]=S.useS
     d.appendChild(x);
     document.body.appendChild(d);
   }
+  async function fetchVersion(){
+    // В вебе берём version.json со своего домена: быстро и не зависит от
+    // доступности GitHub. В APK локальный файл бесполезен (он всегда равен
+    // установленной версии), поэтому там сразу идём в сеть.
+    var urls=[];
+    if(!isNativeApp())urls.push("version.json?ts="+Date.now());
+    urls.push("https://raw.githubusercontent.com/sposob-coder/bogosluzhenie-segodnya/main/version.json?ts="+Date.now());
+    for(var i=0;i<urls.length;i++){
+      try{
+        var r=await fetch(urls[i],{cache:"no-store"});
+        if(!r.ok)continue;
+        var j=JSON.parse(await r.text());
+        if(j&&j.version)return j;
+      }catch(e){}
+    }
+    return null;
+  }
   async function check(){
     try{
-      var r=await fetch("https://raw.githubusercontent.com/sposob-coder/bogosluzhenie-segodnya/main/version.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return;var raw=await r.text();
-      var j=JSON.parse(raw);
-      if(!j||!j.version)return;
+      var j=await fetchVersion();
+      if(!j)return;
       if(vcmp(j.version,APP_VERSION)<=0)return;
       try{if(localStorage.getItem("bogosluzheniya_update_dismissed")===j.version)return}catch(e){}
       banner(j);
     }catch(e){}
   }
-  try{mirror()}catch(e){}
+    try{mirror()}catch(e){}
   setInterval(mirror,5000);
   window.addEventListener("beforeunload",mirror);
   window.addEventListener("pagehide",mirror);
