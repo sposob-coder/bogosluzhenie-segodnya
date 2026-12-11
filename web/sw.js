@@ -30,10 +30,22 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-async function networkFirst(request, cacheName) {
+// Сеть может «висеть» (медленный мобильный интернет, captive portal).
+// Без таймаута страница не открывается даже при наличии кэша.
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
+
+async function networkFirst(request, cacheName, timeoutMs = 8000) {
   const cache = await caches.open(cacheName);
   try {
-    const response = await fetch(request);
+    const response = await withTimeout(fetch(request), timeoutMs);
     if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
     return response;
   } catch (err) {
@@ -82,5 +94,6 @@ self.addEventListener('fetch', (event) => {
   // Всё остальное — сеть в приоритете, кэш только как офлайн-запас.
   // Раньше здесь был cacheFirst, и ассеты с неизменными именами «залипали»
   // на старой версии даже после деплоя новой.
-  event.respondWith(networkFirst(req, SHELL_CACHE));
+  // Для навигации таймаут короче: пользователь не должен ждать пустой экран.
+  event.respondWith(networkFirst(req, SHELL_CACHE, req.mode === 'navigate' ? 5000 : 8000));
 });

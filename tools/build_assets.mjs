@@ -11,6 +11,11 @@
  *
  * Версия берётся из version.json. Полный «исходный» React-проект пока не
  * восстановлен, поэтому baseline — это последний собранный vendor-бандл.
+ *
+ * Флаги:
+ *   --update-baseline   после сборки перезаписать src/baseline/ результатом.
+ *                       Делайте это после того, как правка проверена: baseline
+ *                       должен совпадать с тем, что лежит в web/.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +26,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NAME = 'index-NAV82';
 const p = (...parts) => path.join(ROOT, ...parts);
 
+const updateBaseline = process.argv.includes('--update-baseline');
 const versionFile = JSON.parse(fs.readFileSync(p('version.json'), 'utf8'));
 const version = process.env.APP_VERSION || versionFile.version;
 
@@ -31,6 +37,19 @@ for (const patch of patches) {
   const before = js;
   js = patch.apply(js);
   console.log(`[patch] ${patch.name}: ${before === js ? 'без изменений' : 'применён'}`);
+
+  // Патчи цепляются за точные строки минифицированного бандла. Если вендор
+  // пересобрал бандл, replace() молча ничего не сделает — и в релиз уедет
+  // сломанный интерфейс. Поэтому проверяем маркеры и падаем громко.
+  const missing = (patch.markers || []).filter((m) => !js.includes(m));
+  if (missing.length) {
+    throw new Error(
+      `[build] патч «${patch.name}» не применился: в бандле нет ` +
+        missing.map((m) => JSON.stringify(m)).join(', ') +
+        `. Похоже, baseline пересобран и строки изменились. ` +
+        `Поправьте src/patches/${patch.name}.mjs под новый бандл и повторите сборку.`
+    );
+  }
 }
 
 js = js.replace(/const APP_VERSION="[^"]*"/, `const APP_VERSION="${version}"`);
@@ -39,7 +58,11 @@ const overrides = fs.readFileSync(p('src/overrides.css'), 'utf8').trim();
 if (!css.includes('NAV82b')) {
   css = css.trimEnd() + '\n\n' + overrides + '\n';
 }
-css = `/* built ${new Date().toISOString()} · v${version} */\n` + css;
+// Сборка должна быть воспроизводимой: никаких дат и случайных значений,
+// иначе каждый запуск даёт новый diff. Старый заголовок снимаем, чтобы он
+// не накапливался при --update-baseline.
+css = css.replace(/^\/\* built [^\n]*\*\/\n/, '');
+css = `/* built v${version} */\n` + css;
 
 const targets = [
   p(`web/assets/${NAME}.js`),
@@ -53,5 +76,28 @@ const cssTargets = [
 for (const f of targets) fs.writeFileSync(f, js, 'utf8');
 for (const f of cssTargets) fs.writeFileSync(f, css, 'utf8');
 
+// sw.js — источник истины в web/. В APK он должен попадать копией, иначе
+// правки service worker не доезжают до приложения (так и случилось при
+// первой сборке APK: в ней остался старый sw.js без таймаута).
+const swSrc = p('web/sw.js');
+const swDst = p('apk_decoded/assets/public/sw.js');
+if (fs.existsSync(swSrc)) {
+  const sw = fs.readFileSync(swSrc, 'utf8');
+  if (!fs.existsSync(swDst) || fs.readFileSync(swDst, 'utf8') !== sw) {
+    fs.writeFileSync(swDst, sw, 'utf8');
+    console.log('[build] sw.js синхронизирован в apk_decoded/');
+  }
+}
+
+if (updateBaseline) {
+  fs.writeFileSync(p(`src/baseline/${NAME}.js`), js, 'utf8');
+  fs.writeFileSync(p(`src/baseline/${NAME}.css`), css, 'utf8');
+  console.log('[build] baseline обновлён: src/baseline/');
+}
+
 console.log(`[build] ${NAME}: js ${(js.length / 1024).toFixed(0)} KB, css ${(css.length / 1024).toFixed(0)} KB, версия ${version}`);
 console.log('[build] записано в web/ и apk_decoded/assets/public/');
+if (!updateBaseline) {
+  console.log('[build] подсказка: после проверки запустите с --update-baseline,');
+  console.log('[build] чтобы src/baseline/ совпадал с собранным бандлом.');
+}

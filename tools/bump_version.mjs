@@ -6,6 +6,7 @@
  *
  * Обновляет:
  *   - version.json (version, released, notes)
+ *   - package.json и package-lock.json
  *   - apk_decoded/AndroidManifest.xml (versionCode +1, versionName)
  *   - apk_decoded/apktool.yml
  *   - APP_VERSION в web/ и apk-бандлах
@@ -46,6 +47,16 @@ const pf = p('package.json');
 const pkg = JSON.parse(fs.readFileSync(pf, 'utf8'));
 pkg.version = version;
 fs.writeFileSync(pf, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+
+// package-lock.json — иначе `npm ci` падает: версия в lock не совпадает
+// с package.json.
+const lf = p('package-lock.json');
+if (fs.existsSync(lf)) {
+  const lock = JSON.parse(fs.readFileSync(lf, 'utf8'));
+  lock.version = version;
+  if (lock.packages && lock.packages['']) lock.packages[''].version = version;
+  fs.writeFileSync(lf, JSON.stringify(lock, null, 2) + '\n', 'utf8');
+}
 
 // AndroidManifest.xml
 const mf = p('apk_decoded/AndroidManifest.xml');

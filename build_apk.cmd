@@ -10,13 +10,26 @@ if not defined SDK set "SDK=D:\Android\Sdk"
 set "BT=%SDK%\build-tools\36.0.0"
 if not defined JAVA_HOME set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
 if not defined KS set "KS=%ROOT%release-keystore.jks"
-if not defined KSPASS set "KSPASS=q1e2iFUGPqdqzDhxnQyfTw"
 if not defined ALIAS set "ALIAS=release"
+
+rem Пароль ключа НЕ хранится в репозитории. Задайте его переменной окружения
+rem KSPASS (или в keystore-info.txt, который в .gitignore) перед запуском.
+if not defined KSPASS (
+  echo ОШИБКА: не задан пароль ключа.
+  echo Задайте переменную окружения KSPASS, например:
+  echo    set KSPASS=ваш_пароль
+  echo и запустите сборку снова.
+  exit /b 1
+)
 
 set "SRC=%~1"
 set "VER=%~2"
 if "%SRC%"=="" set "SRC=apk_decoded"
-if "%VER%"=="" set "VER=1.1"
+if "%VER%"=="" (
+  echo ОШИБКА: не указана версия.
+  echo Использование: build_apk.cmd apk_decoded 1.9.4
+  exit /b 1
+)
 
 set "OUT_DIR=%ROOT%out"
 if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"

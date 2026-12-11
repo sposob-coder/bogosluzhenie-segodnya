@@ -94,8 +94,17 @@ function proxyToAzbyka(req, res, targetPath, base = AZBYKA_BASE) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://localhost:${PORT}`);
-  const pathname = decodeURIComponent(url.pathname);
+  let url;
+  let pathname;
+  try {
+    url = new URL(req.url, `http://localhost:${PORT}`);
+    pathname = decodeURIComponent(url.pathname);
+  } catch (err) {
+    // Битая кодировка в URL (%zz) раньше роняла весь сервер.
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad request');
+    return;
+  }
 
   // Прокси /azbyka/* → https://azbyka.ru/*
   if (pathname.startsWith('/azbyka/')) {
@@ -112,10 +121,12 @@ const server = http.createServer((req, res) => {
   }
 
   // Статика из web/
-  let filePath = path.join(WEB_DIR, pathname === '/' ? 'index.html' : pathname);
+  const filePath = path.join(WEB_DIR, pathname === '/' ? 'index.html' : pathname);
 
-  // Защита от path traversal
-  if (!filePath.startsWith(WEB_DIR)) {
+  // Защита от path traversal: сравниваем через path.relative, а не startsWith,
+  // иначе /web_evil проходил проверку как «внутри web».
+  const rel = path.relative(WEB_DIR, filePath);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;

@@ -2,9 +2,28 @@ import { apply as header } from './header.mjs';
 import { apply as ruleGroup } from './rule-group.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
 
-/** Порядок важен. Каждый патч идемпотентен. */
+/**
+ * Порядок важен. Каждый патч идемпотентен.
+ *
+ * markers — строки, которые обязаны быть в бандле после применения патча.
+ * Если маркера нет, значит патч «промахнулся»: вендорский бандл пересобрали,
+ * и строки, за которые цеплялись, изменились. Сборка в этом случае падает,
+ * а не выдаёт молча сломанный интерфейс.
+ */
 export const patches = [
-  { name: 'header', apply: header },
-  { name: 'rule-group', apply: ruleGroup },
-  { name: 'sw-update', apply: swUpdate },
+  {
+    name: 'header',
+    apply: header,
+    markers: ['topbar-title topbar-title-btn', 'topbar-arrow-ghost'],
+  },
+  {
+    name: 'rule-group',
+    apply: ruleGroup,
+    markers: ['"id":"svc-group"', 'Последование богослужения', '"id":"moleben"'],
+  },
+  {
+    name: 'sw-update',
+    apply: swUpdate,
+    markers: ['NAV82_SW_UPDATE', 'updateViaCache:"none"'],
+  },
 ];

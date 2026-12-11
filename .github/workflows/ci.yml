@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Сборка должна совпадать с закоммиченным бандлом
+        run: |
+          node tools/build_assets.mjs
+          if ! git diff --quiet; then
+            echo '::error::web/ или apk_decoded/ расходятся с src/baseline + патчами.'
+            echo 'Запустите node tools/build_assets.mjs --update-baseline и закоммитьте результат.'
+            git --no-pager diff --stat
+            exit 1
+          fi
+
+      - name: Проверка ссылок и целостности web/
+        run: npm run verify:web
+
+      - name: Smoke-тесты (Playwright + установленный Chrome)
+        run: npm test
