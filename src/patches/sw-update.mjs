@@ -21,19 +21,26 @@ export function apply(js) {
   if (out.includes(from)) out = out.replace(from, to);
 
   const marker = 'NAV82_SW_UPDATE';
-  if (!out.includes(marker)) {
-    const anchor = '"serviceWorker"in navigator&&window.addEventListener("load"';
-    const replacement =
-      '"serviceWorker"in navigator&&(function(){/*' +
-      marker +
-      '*/var had=!!navigator.serviceWorker.controller,done=false;' +
-      'navigator.serviceWorker.addEventListener("controllerchange",function(){' +
-      'if(!had||done)return;done=true;location.reload()})})(),window.addEventListener("load"';
-    if (out.includes(anchor)) {
-      out = out.replace(anchor, replacement);
-    } else {
-      console.warn('[sw-update] точка регистрации service worker не найдена');
-    }
+  const oldHandler = 'navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||done)return;done=true;location.reload()})';
+  const newHandler = 'navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||done||window.__bgHardReloading)return;done=true;location.reload()})';
+
+  if (out.includes(marker)) {
+    // Upgrade previously-patched bundle: don't race with manual hardReload().
+    if (out.includes(oldHandler)) out = out.replace(oldHandler, newHandler);
+    return out;
+  }
+
+  const anchor = '"serviceWorker"in navigator&&window.addEventListener("load"';
+  const replacement =
+    '"serviceWorker"in navigator&&(function(){/*' +
+    marker +
+    '*/var had=!!navigator.serviceWorker.controller,done=false;' +
+    newHandler +
+    '})(),window.addEventListener("load"';
+  if (out.includes(anchor)) {
+    out = out.replace(anchor, replacement);
+  } else {
+    console.warn('[sw-update] точка регистрации service worker не найдена');
   }
 
   return out;

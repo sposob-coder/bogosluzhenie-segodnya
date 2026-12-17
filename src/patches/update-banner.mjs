@@ -24,22 +24,29 @@ const NEW = `/* NAV82_UPDATE_BANNER: «Обновить» обновляет в�
     try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}
   }
   function hardReload(){
-    var go=function(){location.replace(location.pathname+"?_v="+Date.now())};
+    var done=false;
+    var go=function(){
+      if(done)return; done=true;
+      try{location.replace(location.pathname+location.search+(location.search?"&":"?")+"_v="+Date.now()+location.hash)}catch(e){location.reload()}
+    };
     try{
+      window.__bgHardReloading=true;
       var jobs=[];
       if("serviceWorker" in navigator){
         jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){
           return Promise.all(rs.map(function(r){return r.unregister()}));
-        }));
+        }).catch(function(){}));
       }
       if(window.caches&&caches.keys){
         jobs.push(caches.keys().then(function(ks){
           return Promise.all(ks.map(function(k){return caches.delete(k)}));
-        }));
+        }).catch(function(){}));
       }
-      if(!jobs.length){go();return}
-      Promise.all(jobs).then(go,go);
-      setTimeout(go,1500);
+      Promise.race([
+        Promise.all(jobs).catch(function(){}),
+        new Promise(function(res){setTimeout(res,2500)})
+      ]).then(go,go);
+      setTimeout(go,3000);
     }catch(e){go()}
   }
   function banner(j){
@@ -98,8 +105,19 @@ const NEW = `/* NAV82_UPDATE_BANNER: «Обновить» обновляет в�
   }
   `;
 
+const OLD_HARD = "  function hardReload(){\n    var go=function(){location.replace(location.pathname+\"?_v=\"+Date.now())};\n    try{\n      var jobs=[];\n      if(\"serviceWorker\" in navigator){\n        jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){\n          return Promise.all(rs.map(function(r){return r.unregister()}));\n        }));\n      }\n      if(window.caches&&caches.keys){\n        jobs.push(caches.keys().then(function(ks){\n          return Promise.all(ks.map(function(k){return caches.delete(k)}));\n        }));\n      }\n      if(!jobs.length){go();return}\n      Promise.all(jobs).then(go,go);\n      setTimeout(go,1500);\n    }catch(e){go()}\n  }";
+const FIXED_HARD = "  function hardReload(){\n    var done=false;\n    var go=function(){\n      if(done)return; done=true;\n      try{location.replace(location.pathname+location.search+(location.search?\"&\":\"?\")+\"_v=\"+Date.now()+location.hash)}catch(e){location.reload()}\n    };\n    try{\n      window.__bgHardReloading=true;\n      var jobs=[];\n      if(\"serviceWorker\" in navigator){\n        jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){\n          return Promise.all(rs.map(function(r){return r.unregister()}));\n        }).catch(function(){}));\n      }\n      if(window.caches&&caches.keys){\n        jobs.push(caches.keys().then(function(ks){\n          return Promise.all(ks.map(function(k){return caches.delete(k)}));\n        }).catch(function(){}));\n      }\n      Promise.race([\n        Promise.all(jobs).catch(function(){}),\n        new Promise(function(res){setTimeout(res,2500)})\n      ]).then(go,go);\n      setTimeout(go,3000);\n    }catch(e){go()}\n  }";
+
 export function apply(js) {
-  if (js.includes(MARKER)) return js;
+  if (js.includes(MARKER)) {
+    // Upgrade previously-patched bundle: fix double-reload/crash on update.
+    if (js.includes(OLD_HARD)) return js.replace(OLD_HARD, FIXED_HARD);
+    // also try CRLF-normalized match in already-built bundles
+    const oldCrlf = OLD_HARD.replace(/\n/g, '\r\n');
+    const fixedCrlf = FIXED_HARD.replace(/\n/g, '\r\n');
+    if (js.includes(oldCrlf)) return js.replace(oldCrlf, fixedCrlf);
+    return js;
+  }
   const i = js.indexOf(START);
   if (i === -1) return js;
   const k = js.indexOf(END, i);
