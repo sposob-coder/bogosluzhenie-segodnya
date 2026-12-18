@@ -11,10 +11,63 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <title>Богослужение сегодня</title>
-    <script type="module" crossorigin src="/assets/index-NAV82.js?v=1.9.8"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-NAV82.css?v=1.9.8">
+    <script type="module" crossorigin src="/assets/index-NAV82.js?v=1.9.9"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-NAV82.css?v=1.9.9">
   </head>
   <body>
     <div id="root"></div>
+  
+    <script>
+      (function () {
+        function closePanel(panel) {
+          if (!panel) return;
+          var close = panel.querySelector('.popup-close[aria-label="Закрыть"]') || panel.querySelector('.popup-close');
+          if (close) { close.click(); return; }
+          var backdrop = panel.closest('.modal-backdrop');
+          if (backdrop) {
+            backdrop.dispatchEvent(new MouseEvent('mousedown', {bubbles:true}));
+            backdrop.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+          }
+        }
+        function ensureFab(panel) {
+          if (!panel || panel.querySelector('.modal-fab-close')) return;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'modal-fab-close';
+          btn.setAttribute('aria-label', 'Закрыть');
+          btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+          btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closePanel(panel); });
+          panel.appendChild(btn);
+        }
+        function scan() {
+          // Красный крест для выезжающего меню (слева) и меню-оглавления (справа)
+          document.querySelectorAll('.menu-drawer, .toc-popup').forEach(ensureFab);
+        }
+        var obs = new MutationObserver(scan);
+        obs.observe(document.documentElement, {childList:true, subtree:true});
+        document.addEventListener('DOMContentLoaded', scan);
+        window.addEventListener('load', scan);
+
+        // Смахивание вправо — закрытие всплывающего меню
+        var touch = null;
+        document.addEventListener('touchstart', function (e) {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          var t = e.changedTouches[0];
+          var panel = e.target && e.target.closest ? (e.target.closest('.modal-panel') || e.target.closest('.menu-drawer') || e.target.closest('.toc-popup')) : null;
+          if (!panel) return;
+          touch = {x:t.clientX, y:t.clientY, t:Date.now(), panel:panel};
+        }, {passive:true});
+        document.addEventListener('touchend', function (e) {
+          if (!touch || !e.changedTouches || !e.changedTouches[0]) return;
+          var t = e.changedTouches[0];
+          var dx = t.clientX - touch.x;
+          var dy = Math.abs(t.clientY - touch.y);
+          var dt = Date.now() - touch.t;
+          var panel = touch.panel;
+          touch = null;
+          if (dx > 80 && dy < 90 && dt < 800) closePanel(panel);
+        }, {passive:true});
+      })();
+    </script>
   </body>
 </html>

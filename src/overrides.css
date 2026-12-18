@@ -41,3 +41,29 @@
   .menu-drawer{max-height:min(84vh,760px)!important}
   .menu-item{padding:15px 20px!important;font-size:15.5px!important}
 }
+
+/* Плавающая кнопка закрытия для выезжающих меню/TOC (красный крест в круге) */
+.modal-panel{position:relative}
+.modal-fab-close{
+  display:flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:999px;
+  border:2px solid #d32f2f;background:#fff;color:#d32f2f;
+  margin:10px auto 0;cursor:pointer;
+  box-shadow:0 4px 12px rgba(211,47,47,.12);
+}
+.modal-fab-close:hover{background:#fff5f5}
+.modal-fab-close:active{transform:scale(.96)}
+.toc-popup .modal-fab-close,.menu-drawer .modal-fab-close{
+  position:sticky;
+  bottom:10px;
+  margin:14px auto 6px;
+  width:52px;height:52px;
+  background:rgba(255,255,255,.96);
+  border:2px solid #d32f2f;
+  color:#d32f2f;
+  border-radius:999px;
+  box-shadow:0 6px 16px rgba(211,47,47,.18);
+  z-index:20;
+}
+.toc-popup .modal-fab-close:hover,.menu-drawer .modal-fab-close:hover{background:#fff0f0}
+.toc-popup .modal-fab-close svg path,.menu-drawer .modal-fab-close svg path{stroke:#d32f2f}

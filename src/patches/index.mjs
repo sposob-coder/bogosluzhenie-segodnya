@@ -1,10 +1,13 @@
 import { apply as header } from './header.mjs';
 import { apply as ruleGroup } from './rule-group.mjs';
+import { apply as ruleMoveToSvc } from './rule-move-to-svc.mjs';
 import { apply as prayerCanons } from './prayer-canons.mjs';
+import { apply as kanonyAllFull } from './kanony-all-full.mjs';
 import { apply as nestedFolders } from './nested-folders.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
 import { apply as qrLinks, APK_QR_MARKER, WEB_QR_MARKER } from './qr-links.mjs';
 import { apply as updateBanner } from './update-banner.mjs';
+import { apply as psalterStases } from './psalter-stases.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -23,7 +26,12 @@ export const patches = [
   {
     name: 'rule-group',
     apply: ruleGroup,
-    markers: ['"id":"svc-group"', 'Последование богослужения', '"id":"moleben"'],
+    markers: ['"id":"svc-group"', 'Последование богослужения', '"id":"moleben"', '"id":"bu"'],
+  },
+  {
+    name: 'kanony-all-full',
+    apply: kanonyAllFull,
+    markers: ['KANONY_ALL_FULL'],
   },
   {
     name: 'prayer-canons',
@@ -44,6 +52,11 @@ export const patches = [
     name: 'update-banner',
     apply: updateBanner,
     markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp'],
+  },
+  {
+    name: 'psalter-stases',
+    apply: psalterStases,
+    markers: ['kathisma-slava'],
   },
   {
     name: 'qr-links',
