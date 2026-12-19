@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "released": "2026-12-19",
-  "notes": "Псалтирь по славам с полными славословиями и надписаниями; аудио Псалтири ссылками с Азбуки веры; обновление веб-версии",
+  "notes": "Исправлены ссылки обновления и кнопки Радио Вера в веб-версии: добавлен запасной proxy через Cloudflare Worker.",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }

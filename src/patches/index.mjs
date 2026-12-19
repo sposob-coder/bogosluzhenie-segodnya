@@ -7,6 +7,7 @@ import { apply as nestedFolders } from './nested-folders.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
 import { apply as qrLinks, APK_QR_MARKER, WEB_QR_MARKER } from './qr-links.mjs';
 import { apply as updateBanner } from './update-banner.mjs';
+import { apply as webProxyFallback } from './web-proxy-fallback.mjs';
 import { apply as psalterStases } from './psalter-stases.mjs';
 
 /**
@@ -52,6 +53,16 @@ export const patches = [
     name: 'update-banner',
     apply: updateBanner,
     markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp'],
+  },
+  {
+    name: 'web-proxy-fallback',
+    apply: webProxyFallback,
+    markers: [
+      'NAV82_WEB_PROXY_FALLBACK',
+      'BgWorkerUrl',
+      'location.hostname.endsWith("github.io")',
+      'bogosluzhenie-app.sposob.workers.dev',
+    ],
   },
   {
     name: 'psalter-stases',
