@@ -1,6 +1,6 @@
 {
-  "version": "2.0.1",
-  "released": "2026-12-19",
-  "notes": "Исправлены ссылки обновления и кнопки Радио Вера в веб-версии: добавлен запасной proxy через Cloudflare Worker.",
+  "version": "2.0.2",
+  "released": "2026-12-20",
+  "notes": "Актуальные QR-коды, иконка Панихиды, исправление кафизм Псалтири и ссылок Радио Вера.",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }

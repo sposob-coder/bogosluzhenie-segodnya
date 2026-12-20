@@ -1,6 +1,7 @@
 import { apply as header } from './header.mjs';
 import { apply as ruleGroup } from './rule-group.mjs';
 import { apply as ruleMoveToSvc } from './rule-move-to-svc.mjs';
+import { apply as panikhidaView } from './panikhida-view.mjs';
 import { apply as prayerCanons } from './prayer-canons.mjs';
 import { apply as kanonyAllFull } from './kanony-all-full.mjs';
 import { apply as nestedFolders } from './nested-folders.mjs';
@@ -27,7 +28,18 @@ export const patches = [
   {
     name: 'rule-group',
     apply: ruleGroup,
-    markers: ['"id":"svc-group"', 'Последование богослужения', '"id":"moleben"', '"id":"bu"'],
+    markers: [
+      '"id":"svc-group"',
+      'Последование богослужения',
+      '"id":"svc-panikhida"',
+      '"id":"moleben"',
+      '"id":"bu"',
+    ],
+  },
+  {
+    name: 'panikhida-view',
+    apply: panikhidaView,
+    markers: ['NAV82_PANIKHIDA_VIEW'],
   },
   {
     name: 'kanony-all-full',
@@ -37,7 +49,7 @@ export const patches = [
   {
     name: 'prayer-canons',
     apply: prayerCanons,
-    markers: ['"id":"kanony"', '"id":"kanony-all"', 'kanon-pokayannyj', 'assets/audio/kanon-pokayannyj.mp3'],
+    markers: ['"id":"kanony"', 'kanon-pokayannyj', 'assets/audio/kanon-pokayannyj.mp3'],
   },
   {
     name: 'nested-folders',

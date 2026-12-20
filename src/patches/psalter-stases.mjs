@@ -1,9 +1,15 @@
-/**
- * Патч «Псалтирь»: разбивка кафизм на curry «Славы» (3 статьи).
- * Идемпотентен.
+﻿/**
+ * Патч «Псалтирь»: разбивка кафизм на славы (3 статьи).
+ * Идемпотентен + self-heal для сломанного cloneElement.
  */
 export function apply(js) {
-  if (js.includes('kathisma-slava')) return js;
+  if (js.includes('kathisma-slava')) {
+    if (js.includes('o.cloneElement(slava,')) {
+      js = js.split('o.jsx("div",{key:`slava-118-${pi+1}`},o.cloneElement(slava,{key:`slava-118-${pi+1}`}))').join('o.jsxs("div",{key:`slava-118-${pi+1}`,className:"kathisma-slava",style:{margin:"14px 0 10px",padding:"10px 12px",borderLeft:"3px solid #c9a227",background:"#fbf6ea",borderRadius:"8px",fontStyle:"italic"},children:[o.jsx("div",{children:"Слава, и ныне:"}),o.jsx("div",{style:{marginTop:4,fontStyle:"normal"},children:"Аллилуия, аллилуия, аллилуия, слава Тебе, Боже. (3 раза)"})]})');
+      js = js.split('o.cloneElement(slava,{key:`slava-${a.number}-${gi+1}`})').join('o.jsxs("div",{key:`slava-${a.number}-${gi+1}`,className:"kathisma-slava",style:{margin:"14px 0 10px",padding:"10px 12px",borderLeft:"3px solid #c9a227",background:"#fbf6ea",borderRadius:"8px",fontStyle:"italic"},children:[o.jsx("div",{children:"Слава, и ныне:"}),o.jsx("div",{style:{marginTop:4,fontStyle:"normal"},children:"Аллилуия, аллилуия, аллилуия, слава Тебе, Боже. (3 раза)"})]})');
+    }
+    return js;
+  }
   const needle = 'a.psalms.map(c=>o.jsxs("section",{id:`psalm-${c.number}`,children:[o.jsxs("h3",{children:[';
   const idx = js.indexOf(needle);
   if (idx < 0) throw new Error('[psalter-stases] блок рендера псалмов не найден');
@@ -54,21 +60,21 @@ if(a.number===17 && a.psalms.length===1){
     const parts=[norm.slice(0,i73).trim(),norm.slice(i73,i132).trim(),norm.slice(i132).trim()];
     parts.forEach((part,pi)=>{
       out.push(o.jsxs("section",{id:\`psalm-118-\${pi+1}\`,children:[o.jsx("h3",{children:\`Псалом 118, статья \${pi+1}\`}),o.jsx("p",{children:part})]},\`118-\${pi+1}\`));
-      out.push(o.jsx("div",{key:\`slava-118-\${pi+1}\`},o.cloneElement(slava,{key:\`slava-118-\${pi+1}\`})));
+      out.push(o.jsxs("div",{key:\`slava-118-\${pi+1}\`,className:"kathisma-slava",style:{margin:"14px 0 10px",padding:"10px 12px",borderLeft:"3px solid #c9a227",background:"#fbf6ea",borderRadius:"8px",fontStyle:"italic"},children:[o.jsx("div",{children:"Слава, и ныне:"}),o.jsx("div",{style:{marginTop:4,fontStyle:"normal"},children:"Аллилуия, аллилуия, аллилуия, слава Тебе, Боже. (3 раза)"})]}));
     });
   }else{
     const len=norm.length;
     const parts=[norm.slice(0,Math.floor(len/3)),norm.slice(Math.floor(len/3),Math.floor(2*len/3)),norm.slice(Math.floor(2*len/3))];
     parts.forEach((part,pi)=>{
       out.push(o.jsxs("section",{id:\`psalm-118-\${pi+1}\`,children:[o.jsx("h3",{children:\`Псалом 118, статья \${pi+1}\`}),o.jsx("p",{children:part})]},\`118-\${pi+1}\`));
-      out.push(o.jsx("div",{key:\`slava-118-\${pi+1}\`},o.cloneElement(slava,{key:\`slava-118-\${pi+1}\`})));
+      out.push(o.jsxs("div",{key:\`slava-118-\${pi+1}\`,className:"kathisma-slava",style:{margin:"14px 0 10px",padding:"10px 12px",borderLeft:"3px solid #c9a227",background:"#fbf6ea",borderRadius:"8px",fontStyle:"italic"},children:[o.jsx("div",{children:"Слава, и ныне:"}),o.jsx("div",{style:{marginTop:4,fontStyle:"normal"},children:"Аллилуия, аллилуия, аллилуия, слава Тебе, Боже. (3 раза)"})]}));
     });
   }
   return out;
 }
 groups.forEach((nums,gi)=>{
   nums.forEach(n=>{const p=byNum.get(n); if(p) out.push(renderPsalm(p));});
-  out.push(o.cloneElement(slava,{key:\`slava-\${a.number}-\${gi+1}\`}));
+  out.push(o.jsxs("div",{key:\`slava-\${a.number}-\${gi+1}\`,className:"kathisma-slava",style:{margin:"14px 0 10px",padding:"10px 12px",borderLeft:"3px solid #c9a227",background:"#fbf6ea",borderRadius:"8px",fontStyle:"italic"},children:[o.jsx("div",{children:"Слава, и ныне:"}),o.jsx("div",{style:{marginTop:4,fontStyle:"normal"},children:"Аллилуия, аллилуия, аллилуия, слава Тебе, Боже. (3 раза)"})]}));
 });
 return out;
 })()`;

@@ -101,7 +101,11 @@ function findArray(js, marker) {
 }
 
 export function apply(js) {
-  if (js.includes('"id":"kanony"')) return js; // уже применено
+  if (js.includes('"id":"kanony"')) {
+    // self-heal: убрать "Три канона вместе" из группы молитвенного правила
+    js = js.replace(/,?\{"id":"kanony-all","kind":"action","ic":"[^"]+","lbl":"Три канона вместе"\}/g, '');
+    return js;
+  }
 
   // 1. Иконки внутри группы «Молитвенное правило»
   const arr = findArray(js, 'const BgRuleTop=');
@@ -117,12 +121,7 @@ export function apply(js) {
     lbl: 'Три канона',
     items: CANONS.map((c) => ({ id: c.id, ic: c.ic, lbl: c.lbl })),
   });
-  prayer.items.push({
-    id: 'kanony-all',
-    kind: 'action',
-    ic: ALL_ICON,
-    lbl: 'Три канона вместе',
-  });
+  // 'Три канона вместе' убраны из «Молитвенного правила» по просьбе пользователя.
   js = js.slice(0, arr.start) + JSON.stringify(list) + js.slice(arr.end);
 
   // 2. Пути на азбуке

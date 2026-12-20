@@ -102,7 +102,7 @@ test('панель закладок крупная', async ({ page }) => {
   expect(width).toBeGreaterThanOrEqual(290);
 });
 
-test('иконки служб сгруппированы, «Молебен» открывает Требы', async ({ page }) => {
+test('иконки служб сгруппированы, «Панихида» на месте, «Три канона вместе» убраны', async ({ page }) => {
   await gotoChita(page);
 
   await expect(page.locator('[data-rule-id="svc-group"] .rule-lbl')).toHaveText('Последование богослужения');
@@ -111,11 +111,17 @@ test('иконки служб сгруппированы, «Молебен» о�
   await page.locator('[data-rule-id="svc-group"]').click();
   const panel = page.locator('.folder-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('.rule-icon')).toHaveCount(3);
+  await expect(panel.locator('.rule-icon')).toHaveCount(6);
   await expect(panel.locator('[data-rule-id="svc-vespers"]')).toBeVisible();
+  await expect(panel.locator('[data-rule-id="svc-panikhida"]')).toBeVisible();
 
   await panel.locator('.popup-close').click();
-  await page.locator('[data-rule-id="moleben"]').click();
+  await page.locator('[data-rule-id="prayer"]').click();
+  await expect(page.locator('.folder-panel [data-rule-id="kanony-all"]')).toHaveCount(0);
+  await page.locator('.folder-panel .popup-close').click();
+
+  await page.locator('[data-rule-id="svc-group"]').click();
+  await page.locator('.folder-panel [data-rule-id="moleben"]').click();
   await page.waitForTimeout(800);
 
   const select = page.locator('select').first();

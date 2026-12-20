@@ -15,6 +15,9 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:3100',
     channel: 'chrome',
     headless: true,
+    // Smoke-тесты проверяют сетевые ответы (в том числе version.json).
+    // Service worker перехватывает их и маскирует запросы для page.route.
+    serviceWorkers: 'block',
     viewport: { width: 1200, height: 900 },
     trace: 'retain-on-failure',
   },
