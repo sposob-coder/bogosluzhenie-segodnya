@@ -67,3 +67,19 @@
 }
 .toc-popup .modal-fab-close:hover,.menu-drawer .modal-fab-close:hover{background:#fff0f0}
 .toc-popup .modal-fab-close svg path,.menu-drawer .modal-fab-close svg path{stroke:#d32f2f}
+
+/* Шторка «Последование богослужения»: плавающий красный крест в круге */
+.folder-panel .modal-fab-close{
+  position:sticky;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  margin:10px auto calc(10px + env(safe-area-inset-bottom,0px));
+  width:52px;height:52px;
+  background:rgba(255,255,255,.96);
+  border:2px solid #d32f2f;
+  color:#d32f2f;
+  border-radius:999px;
+  box-shadow:0 6px 16px rgba(211,47,47,.18);
+  z-index:20;
+}
+.folder-panel .modal-fab-close:hover{background:#fff0f0}
+.folder-panel .modal-fab-close svg path{stroke:#d32f2f}

@@ -6,6 +6,7 @@
 *.p12
 *.pfx
 keystore-info.txt
+keystore-credentials.txt
 *.pk8
 *.pem
 local.properties

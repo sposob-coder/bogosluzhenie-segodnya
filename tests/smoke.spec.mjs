@@ -115,10 +115,16 @@ test('иконки служб сгруппированы, «Панихида» �
   await expect(panel.locator('[data-rule-id="svc-vespers"]')).toBeVisible();
   await expect(panel.locator('[data-rule-id="svc-panikhida"]')).toBeVisible();
 
+  await expect(panel.locator('.modal-fab-close')).toBeVisible();
   await panel.locator('.popup-close').click();
   await page.locator('[data-rule-id="prayer"]').click();
-  await expect(page.locator('.folder-panel [data-rule-id="kanony-all"]')).toHaveCount(0);
-  await page.locator('.folder-panel .popup-close').click();
+  const prayerPanel = page.locator('.folder-panel');
+  await expect(prayerPanel.locator('[data-rule-id="kanony"]')).toHaveCount(0);
+  await expect(prayerPanel.locator('[data-rule-id="kanony-all"] .rule-lbl')).toHaveText('Три канона совмещенные');
+  await expect(prayerPanel.locator('[data-rule-id="kanon-pokayannyj"]')).toBeVisible();
+  await expect(prayerPanel.locator('[data-rule-id="kanon-bogorodice"]')).toBeVisible();
+  await expect(prayerPanel.locator('[data-rule-id="kanon-angelu"]')).toBeVisible();
+  await prayerPanel.locator('.popup-close').click();
 
   await page.locator('[data-rule-id="svc-group"]').click();
   await page.locator('.folder-panel [data-rule-id="moleben"]').click();
@@ -126,6 +132,33 @@ test('иконки служб сгруппированы, «Панихида» �
 
   const select = page.locator('select').first();
   await expect(select).toHaveValue('requests');
+});
+
+test('бургер-меню закрывается только плавающим крестом в круге', async ({ page }) => {
+  await gotoChita(page);
+  await page.locator('.topbar-menu').click();
+  const drawer = page.locator('.menu-drawer');
+  await expect(drawer).toBeVisible();
+  await expect(drawer.locator('.menu-brand')).toHaveCount(0);
+  await expect(drawer.locator('.menu-close-item')).toHaveCount(0);
+  await expect(drawer.locator('.popup-close')).toHaveCount(0);
+  await drawer.locator('.menu-expand').click();
+  await expect(drawer.locator('.menu-subitem', { hasText: 'Три канона совмещенные' })).toHaveCount(1);
+  await expect(drawer.locator('.menu-subitem', { hasText: 'Три канона (объединённые)' })).toHaveCount(0);
+  const fab = drawer.locator('.modal-fab-close');
+  await expect(fab).toBeVisible();
+  await fab.click();
+  await expect(drawer).toHaveCount(0);
+});
+
+test('в настройках нет выбора языка Библии', async ({ page }) => {
+  await gotoChita(page);
+  await page.locator('.topbar-menu').click();
+  await page.locator('.menu-item', { hasText: 'Настройки' }).first().click();
+  const popup = page.locator('.settings-popup');
+  await expect(popup).toBeVisible();
+  await expect(popup).not.toContainText('Язык Библии');
+  await expect(popup).not.toContainText('Церковнославянский');
 });
 
 test('баннер обновления появляется при новой версии', async ({ page }) => {

@@ -5,11 +5,13 @@ import { apply as panikhidaView } from './panikhida-view.mjs';
 import { apply as prayerCanons } from './prayer-canons.mjs';
 import { apply as kanonyAllFull } from './kanony-all-full.mjs';
 import { apply as nestedFolders } from './nested-folders.mjs';
+import { apply as menuClose } from './menu-close.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
 import { apply as qrLinks, APK_QR_MARKER, WEB_QR_MARKER } from './qr-links.mjs';
 import { apply as updateBanner } from './update-banner.mjs';
 import { apply as webProxyFallback } from './web-proxy-fallback.mjs';
 import { apply as psalterStases } from './psalter-stases.mjs';
+import { apply as settingsRemoveBibleLanguage } from './settings-remove-bible-language.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -49,12 +51,20 @@ export const patches = [
   {
     name: 'prayer-canons',
     apply: prayerCanons,
-    markers: ['"id":"kanony"', 'kanon-pokayannyj', 'assets/audio/kanon-pokayannyj.mp3'],
+    markers: ['"id":"kanon-pokayannyj"', '"id":"kanon-bogorodice"', '"id":"kanon-angelu"', '"id":"kanony-all"', 'assets/audio/kanon-pokayannyj.mp3'],
   },
   {
     name: 'nested-folders',
     apply: nestedFolders,
     markers: ['b.kind==="folder"?u(F)', 'acc.concat(b.items||[])'],
+  },
+  {
+    name: 'menu-close',
+    apply: menuClose,
+    markers: [
+      'className:"modal-fab-close",onClick:t',
+      'className:"modal-fab-close",onClick:()=>u(null)',
+    ],
   },
   {
     name: 'sw-update',
@@ -80,6 +90,11 @@ export const patches = [
     name: 'psalter-stases',
     apply: psalterStases,
     markers: ['kathisma-slava'],
+  },
+  {
+    name: 'settings-remove-bible-language',
+    apply: settingsRemoveBibleLanguage,
+    markers: ['/*NAV82_NO_BIBLE_LANG*/'],
   },
   {
     name: 'qr-links',
