@@ -181,9 +181,34 @@ test('«Три канона совмещенные» — совмещённый 
   const content = page.locator('.worship-content');
   await expect(content).toContainText('Поми́луй мя, Бо́же', { timeout: 15000 });
   expect(await content.innerHTML()).not.toContain('kanon-part');
-  const firstSong = (await content.textContent()).slice(0, 4000);
-  expect(firstSong).toContain('Пресвята́я Богоро́дице');
-  expect(firstSong).toContain('Святы́й А́нгеле');
+  const full = await content.textContent();
+  expect(full).toContain('Пресвята́я Богоро́дице');
+  expect(full).toContain('Святы́й А́нгеле');
+  expect(full).toContain('Молитвы предначинательные');
+  expect(full).toContain('Отче наш');
+  expect(full).toContain('Псалом 50');
+  expect(full).toContain('Слава:');
+  expect(full).toContain('И ныне:');
+});
+
+test('стартовый экран: икона увеличивается, «Тропари дня» закрыты', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.gospel-caption')).toHaveText('Радио «Вера»');
+  await expect(page.locator('.gospel-actions .gospel-btn span:last-child')).toHaveText([
+    'Календарь дня',
+    'Евангелие дня',
+    'Апостольские чтения',
+  ]);
+  await expect(page.locator('.splash-tropary h3')).toHaveText('Тропари дня');
+  await expect(page.locator('.splash-tropary details[open]')).toHaveCount(0);
+  const icon = page.locator('.splash-calendar-body .icon img').first();
+  await expect(icon).toBeVisible({ timeout: 15000 });
+  const before = (await icon.boundingBox()).width;
+  await icon.click();
+  const after = (await icon.boundingBox()).width;
+  expect(after).toBeGreaterThan(before + 50);
+  await icon.click();
+  expect(Math.round((await icon.boundingBox()).width)).toBe(Math.round(before));
 });
 
 test('баннер обновления появляется при новой версии', async ({ page }) => {

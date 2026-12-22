@@ -14,6 +14,9 @@ import { apply as psalterStases } from './psalter-stases.mjs';
 import { apply as settingsRemoveBibleLanguage } from './settings-remove-bible-language.mjs';
 import { apply as closeNoDupes } from './close-no-dupes.mjs';
 import { apply as splashError } from './splash-error.mjs';
+import { apply as splashEnhance } from './splash-enhance.mjs';
+import { apply as calendarIcon } from './calendar-icon.mjs';
+import { apply as canonsPreface } from './canons-preface.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -109,6 +112,21 @@ export const patches = [
     name: 'splash-error',
     apply: splashError,
     markers: ['/*NAV82_SPLASH_ERROR*/'],
+  },
+  {
+    name: 'splash-enhance',
+    apply: splashEnhance,
+    markers: ['/*NAV82_SPLASH_ENHANCE*/', 'Радио «Вера»', 'Тропари дня'],
+  },
+  {
+    name: 'calendar-icon',
+    apply: calendarIcon,
+    markers: ['/*NAV82_CALENDAR_ICON*/', 'BgFeastIcon(name)'],
+  },
+  {
+    name: 'canons-preface',
+    apply: canonsPreface,
+    markers: ['/*NAV82_CANONS_PREFACE*/', 'Молитвы предначинательные'],
   },
   {
     name: 'qr-links',

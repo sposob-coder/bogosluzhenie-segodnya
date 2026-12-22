@@ -1,4 +1,4 @@
-/* built v2.0.5 */
+/* built v2.0.7 */
 /* built v2.0.2 */
 /* built v1.9.8 */
 /* built v1.9.6 */
@@ -365,3 +365,15 @@ input[type=date]::-webkit-datetime-edit-day-field,input[type=date]::-webkit-date
 /* Ошибка загрузки календаря на стартовом экране */
 .splash-error{margin-top:18px;color:#b04a3a;font-size:13px}
 .splash-error .splash-enter{margin-top:10px}
+
+/* Стартовый экран: увеличение иконы по клику и «Тропари дня» */
+.splash-calendar-body .icon img{cursor:zoom-in;transition:width .18s ease,height .18s ease}
+.splash-calendar-body .icon img.zoomed{width:100%!important;height:auto!important;max-width:none!important;cursor:zoom-out}
+.splash-tropary{margin:20px auto 0;max-width:720px;text-align:left}
+.splash-tropary h3{font-family:Georgia,serif;color:var(--accent);font-size:18px;text-align:center;margin:0 0 12px}
+.splash-tropary details{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--panel)}
+.splash-tropary summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--accent)}
+.splash-tropary .bg_content{padding:0 14px 12px;color:var(--text);font-family:Times New Roman,Times,Georgia,serif;line-height:1.55}
+.feast-icon{display:block;max-width:min(280px,80%);height:auto;margin:12px auto;border-radius:8px;box-shadow:var(--shadow)}
+.kanon-preface h3,.kanon-preface h4{font-family:Georgia,serif;color:var(--accent);text-align:center;margin:18px 0 10px}
+.kanon-preface .translate{color:var(--muted);font-size:.95em}

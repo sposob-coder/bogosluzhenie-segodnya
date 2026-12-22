@@ -1,6 +1,6 @@
 {
-  "version": "2.0.6",
+  "version": "2.0.7",
   "released": "2026-12-22",
-  "notes": "Исправление кнопки обновления в APK: ссылка открывается системным браузером (_system) вместо окна чтения; исправления из 2.0.5.",
+  "notes": "Стартовый экран: иконка дня увеличивается по нажатию, блок «Тропари дня»; икона праздника в календаре; молитвы предначинательные в канонах.",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }
