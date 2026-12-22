@@ -161,6 +161,31 @@ test('в настройках нет выбора языка Библии', asyn
   await expect(popup).not.toContainText('Церковнославянский');
 });
 
+test('в оглавлении один кружок закрытия', async ({ page }) => {
+  await gotoService(page);
+  await page.locator('.tool-toc').click();
+  const toc = page.locator('.toc-popup');
+  await expect(toc).toBeVisible();
+  const fab = toc.locator('.modal-fab-close');
+  await expect(fab).toBeVisible();
+  await expect(toc.locator('.win-close-x')).toHaveCount(0);
+  const box = await fab.boundingBox();
+  expect(Math.round(box.width)).toBe(50);
+  expect(Math.round(box.height)).toBe(50);
+});
+
+test('«Три канона совмещенные» — совмещённый чин без склейки', async ({ page }) => {
+  await gotoChita(page);
+  await page.locator('[data-rule-id="prayer"]').click();
+  await page.locator('[data-rule-id="kanony-all"]').click();
+  const content = page.locator('.worship-content');
+  await expect(content).toContainText('Поми́луй мя, Бо́же', { timeout: 15000 });
+  expect(await content.innerHTML()).not.toContain('kanon-part');
+  const firstSong = (await content.textContent()).slice(0, 4000);
+  expect(firstSong).toContain('Пресвята́я Богоро́дице');
+  expect(firstSong).toContain('Святы́й А́нгеле');
+});
+
 test('баннер обновления появляется при новой версии', async ({ page }) => {
   await page.route('**/version.json*', async (route) => {
     await route.fulfill({
@@ -175,4 +200,31 @@ test('баннер обновления появляется при новой �
   const banner = page.locator('#app-update-banner');
   await expect(banner).toBeVisible();
   await expect(banner).toContainText('9.9.9');
+});
+
+test('в APK «Обновить» открывает APK, а не окно чтения', async ({ page }) => {
+  await page.route('**/version.json*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        version: '9.9.9',
+        notes: 'Тест APK',
+        url: 'https://example.com/app.apk',
+      }),
+    });
+  });
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.__openedUrls = [];
+    window.open = (u) => { window.__openedUrls.push(u); return {}; };
+    if (window.Capacitor) window.Capacitor.isNativePlatform = () => true;
+    window.__checkAppUpdate && window.__checkAppUpdate();
+  });
+  const banner = page.locator('#app-update-banner');
+  await expect(banner).toBeVisible();
+  await banner.getByText('Обновить', { exact: true }).click();
+  expect(await page.evaluate(() => window.__openedUrls)).toEqual(['https://example.com/app.apk']);
+  await expect(page.locator('.modal-backdrop')).toHaveCount(0);
 });

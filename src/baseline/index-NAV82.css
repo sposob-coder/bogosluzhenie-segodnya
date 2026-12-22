@@ -1,4 +1,4 @@
-/* built v2.0.2 */
+/* built v2.0.4 */
 /* built v2.0.2 */
 /* built v1.9.8 */
 /* built v1.9.6 */
@@ -341,44 +341,27 @@ input[type=date]::-webkit-datetime-edit-day-field,input[type=date]::-webkit-date
 }
 
 /* KANONY_FAB_CLOSE */
-/* Плавающая кнопка закрытия для выезжающих меню/TOC (красный крест в круге) */
+/* Единый стиль круглой кнопки закрытия: бледный круг с красным крестом */
 .modal-panel{position:relative}
-.modal-fab-close{
+.modal-fab-close,.win-foot-plain .win-close-x{
   display:flex;align-items:center;justify-content:center;
-  width:44px;height:44px;border-radius:999px;
-  border:2px solid #d32f2f;background:#fff;color:#d32f2f;
-  margin:10px auto 0;cursor:pointer;
-  box-shadow:0 4px 12px rgba(211,47,47,.12);
+  width:50px;height:50px;flex:0 0 50px;padding:0;
+  border:0;border-radius:50%;
+  background:#c0392b14;color:#c0392b;
+  margin:10px auto 0;cursor:pointer;pointer-events:auto;
 }
-.modal-fab-close:hover{background:#fff5f5}
-.modal-fab-close:active{transform:scale(.96)}
-.toc-popup .modal-fab-close,.menu-drawer .modal-fab-close{
+.modal-fab-close:hover,.win-foot-plain .win-close-x:hover{background:#c0392b26}
+.modal-fab-close:active,.win-foot-plain .win-close-x:active{transform:scale(.96)}
+.modal-fab-close svg,.win-foot-plain .win-close-x svg{width:28px;height:28px}
+.modal-fab-close svg path,.win-foot-plain .win-close-x svg path{stroke:#c0392b}
+.toc-popup .modal-fab-close,.menu-drawer .modal-fab-close,.folder-panel .modal-fab-close{
   position:sticky;
-  bottom:10px;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
   margin:14px auto 6px;
-  width:52px;height:52px;
-  background:rgba(255,255,255,.96);
-  border:2px solid #d32f2f;
-  color:#d32f2f;
-  border-radius:999px;
-  box-shadow:0 6px 16px rgba(211,47,47,.18);
   z-index:20;
 }
-.toc-popup .modal-fab-close:hover,.menu-drawer .modal-fab-close:hover{background:#fff0f0}
-.toc-popup .modal-fab-close svg path,.menu-drawer .modal-fab-close svg path{stroke:#d32f2f}
+.popup .win-foot-plain,.toc-popup .win-foot-plain{position:static;display:flex;justify-content:center}
 
-/* Шторка «Последование богослужения»: плавающий красный крест в круге */
-.folder-panel .modal-fab-close{
-  position:sticky;
-  bottom:calc(8px + env(safe-area-inset-bottom,0px));
-  margin:10px auto calc(10px + env(safe-area-inset-bottom,0px));
-  width:52px;height:52px;
-  background:rgba(255,255,255,.96);
-  border:2px solid #d32f2f;
-  color:#d32f2f;
-  border-radius:999px;
-  box-shadow:0 6px 16px rgba(211,47,47,.18);
-  z-index:20;
-}
-.folder-panel .modal-fab-close:hover{background:#fff0f0}
-.folder-panel .modal-fab-close svg path{stroke:#d32f2f}
+/* Ошибка загрузки календаря на стартовом экране */
+.splash-error{margin-top:18px;color:#b04a3a;font-size:13px}
+.splash-error .splash-enter{margin-top:10px}

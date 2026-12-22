@@ -12,6 +12,8 @@ import { apply as updateBanner } from './update-banner.mjs';
 import { apply as webProxyFallback } from './web-proxy-fallback.mjs';
 import { apply as psalterStases } from './psalter-stases.mjs';
 import { apply as settingsRemoveBibleLanguage } from './settings-remove-bible-language.mjs';
+import { apply as closeNoDupes } from './close-no-dupes.mjs';
+import { apply as splashError } from './splash-error.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -46,7 +48,7 @@ export const patches = [
   {
     name: 'kanony-all-full',
     apply: kanonyAllFull,
-    markers: ['KANONY_ALL_FULL'],
+    markers: ['KANONY_ALL_FULL', 'KANONY_ALL_DIRECT', '__isAll=e===am["kanony-all"]'],
   },
   {
     name: 'prayer-canons',
@@ -74,7 +76,7 @@ export const patches = [
   {
     name: 'update-banner',
     apply: updateBanner,
-    markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp'],
+    markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp', 'window.open(j.url,"_blank","noopener,noreferrer")'],
   },
   {
     name: 'web-proxy-fallback',
@@ -84,6 +86,8 @@ export const patches = [
       'BgWorkerUrl',
       'location.hostname.endsWith("github.io")',
       'bogosluzhenie-app.sposob.workers.dev',
+      'api.codetabs.com/v1/proxy?quest=',
+      'setTimeout(()=>ctl.abort(),12000)',
     ],
   },
   {
@@ -95,6 +99,16 @@ export const patches = [
     name: 'settings-remove-bible-language',
     apply: settingsRemoveBibleLanguage,
     markers: ['/*NAV82_NO_BIBLE_LANG*/'],
+  },
+  {
+    name: 'close-no-dupes',
+    apply: closeNoDupes,
+    markers: ['x.querySelector(".modal-fab-close")||'],
+  },
+  {
+    name: 'splash-error',
+    apply: splashError,
+    markers: ['/*NAV82_SPLASH_ERROR*/'],
   },
   {
     name: 'qr-links',

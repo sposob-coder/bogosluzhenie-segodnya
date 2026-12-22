@@ -11,7 +11,9 @@
  * Что стало:
  *  - в вебе «Обновить» снимает service worker, чистит кэши и перезагружает
  *    страницу с cache-busting параметром — то есть реально обновляет приложение;
- *  - в APK (Capacitor) остаётся ссылка на релиз;
+ *  - в APK (Capacitor) «Обновить» открывает APK внешним браузером:
+ *    обычный <a href> перехватывается глобальным обработчиком ссылок
+ *    и уходит в окно чтения с Азбуки (отсюда HTTP 404);
  *  - version.json сначала берётся со своего домена, GitHub — только запасной
  *    вариант.
  */
@@ -19,6 +21,26 @@
 const START = 'function banner(j){';
 const END = '  try{mirror()}';
 const MARKER = 'NAV82_UPDATE_BANNER';
+
+// Самоисцеление уже собранного бандла: ссылка <a> заменяется кнопкой.
+const OLD_NATIVE =
+  '    if(isNativeApp()&&j.url){\n' +
+  '      var a=document.createElement("a");a.href=j.url;a.target="_blank";a.rel="noopener";\n' +
+  '      a.textContent="Обновить";a.style.cssText=btnStyle;\n' +
+  '      d.appendChild(a);\n' +
+  '    }else{';
+const NEW_NATIVE =
+  '    if(isNativeApp()&&j.url){\n' +
+  '      var a=document.createElement("button");a.type="button";\n' +
+  '      a.textContent="Обновить";a.style.cssText=btnStyle;\n' +
+  '      a.onclick=function(){\n' +
+  '        try{\n' +
+  '          var w=window.open(j.url,"_blank","noopener,noreferrer");\n' +
+  '          if(!w&&j.url)location.href=j.url;\n' +
+  '        }catch(e){try{location.href=j.url}catch(e2){}}\n' +
+  '      };\n' +
+  '      d.appendChild(a);\n' +
+  '    }else{';
 
 const NEW = `/* NAV82_UPDATE_BANNER: «Обновить» обновляет веб-версию, а не ведёт на GitHub */\n  function isNativeApp(){
     try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}
@@ -58,8 +80,14 @@ const NEW = `/* NAV82_UPDATE_BANNER: «Обновить» обновляет в�
     d.appendChild(t);
     var btnStyle="background:#f59e0b;color:#111827;border:0;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none";
     if(isNativeApp()&&j.url){
-      var a=document.createElement("a");a.href=j.url;a.target="_blank";a.rel="noopener";
+      var a=document.createElement("button");a.type="button";
       a.textContent="Обновить";a.style.cssText=btnStyle;
+      a.onclick=function(){
+        try{
+          var w=window.open(j.url,"_blank","noopener,noreferrer");
+          if(!w&&j.url)location.href=j.url;
+        }catch(e){try{location.href=j.url}catch(e2){}}
+      };
       d.appendChild(a);
     }else{
       var b=document.createElement("button");b.type="button";b.textContent="Обновить";
@@ -111,12 +139,18 @@ const FIXED_HARD = "  function hardReload(){\n    var done=false;\n    var go=fu
 export function apply(js) {
   if (js.includes(MARKER)) {
     // Upgrade previously-patched bundle: fix double-reload/crash on update.
-    if (js.includes(OLD_HARD)) return js.replace(OLD_HARD, FIXED_HARD);
+    let out = js;
+    if (out.includes(OLD_HARD)) out = out.replace(OLD_HARD, FIXED_HARD);
     // also try CRLF-normalized match in already-built bundles
     const oldCrlf = OLD_HARD.replace(/\n/g, '\r\n');
     const fixedCrlf = FIXED_HARD.replace(/\n/g, '\r\n');
-    if (js.includes(oldCrlf)) return js.replace(oldCrlf, fixedCrlf);
-    return js;
+    if (out.includes(oldCrlf)) out = out.replace(oldCrlf, fixedCrlf);
+    // Внешняя ссылка <a> перехватывается обработчиком статей — меняем на кнопку.
+    if (out.includes(OLD_NATIVE)) out = out.replace(OLD_NATIVE, NEW_NATIVE);
+    const oldNativeCrlf = OLD_NATIVE.replace(/\n/g, '\r\n');
+    const newNativeCrlf = NEW_NATIVE.replace(/\n/g, '\r\n');
+    if (out.includes(oldNativeCrlf)) out = out.replace(oldNativeCrlf, newNativeCrlf);
+    return out;
   }
   const i = js.indexOf(START);
   if (i === -1) return js;
