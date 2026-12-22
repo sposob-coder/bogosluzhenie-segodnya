@@ -76,7 +76,7 @@ export const patches = [
   {
     name: 'update-banner',
     apply: updateBanner,
-    markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp', 'window.open(j.url,"_blank","noopener,noreferrer")'],
+    markers: ['NAV82_UPDATE_BANNER', 'hardReload', 'fetchVersion', 'isNativeApp', 'window.open(j.url,"_system")'],
   },
   {
     name: 'web-proxy-fallback',

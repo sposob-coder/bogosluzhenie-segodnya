@@ -1,5 +1,5 @@
 /* Service worker: офлайн-оболочка + кэш последних загруженных служб. */
-const VERSION = 'v205-nav82';
+const VERSION = 'v206-nav82';
 const SHELL_CACHE = `bogosluzheniya-shell-${VERSION}`;
 const DATA_CACHE = `bogosluzheniya-data-${VERSION}`;
 const SHELL = [

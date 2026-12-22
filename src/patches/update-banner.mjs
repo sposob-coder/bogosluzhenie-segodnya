@@ -83,10 +83,10 @@ const NEW = `/* NAV82_UPDATE_BANNER: «Обновить» обновляет в�
       var a=document.createElement("button");a.type="button";
       a.textContent="Обновить";a.style.cssText=btnStyle;
       a.onclick=function(){
-        try{
-          var w=window.open(j.url,"_blank","noopener,noreferrer");
-          if(!w&&j.url)location.href=j.url;
-        }catch(e){try{location.href=j.url}catch(e2){}}
+        var w=null;
+        try{w=window.open(j.url,"_system")}catch(e){}
+        if(!w){try{w=window.open(j.url,"_blank","noopener,noreferrer")}catch(e){}}
+        if(!w&&j.url){try{location.href=j.url}catch(e){}}
       };
       d.appendChild(a);
     }else{
@@ -136,6 +136,20 @@ const NEW = `/* NAV82_UPDATE_BANNER: «Обновить» обновляет в�
 const OLD_HARD = "  function hardReload(){\n    var go=function(){location.replace(location.pathname+\"?_v=\"+Date.now())};\n    try{\n      var jobs=[];\n      if(\"serviceWorker\" in navigator){\n        jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){\n          return Promise.all(rs.map(function(r){return r.unregister()}));\n        }));\n      }\n      if(window.caches&&caches.keys){\n        jobs.push(caches.keys().then(function(ks){\n          return Promise.all(ks.map(function(k){return caches.delete(k)}));\n        }));\n      }\n      if(!jobs.length){go();return}\n      Promise.all(jobs).then(go,go);\n      setTimeout(go,1500);\n    }catch(e){go()}\n  }";
 const FIXED_HARD = "  function hardReload(){\n    var done=false;\n    var go=function(){\n      if(done)return; done=true;\n      try{location.replace(location.pathname+location.search+(location.search?\"&\":\"?\")+\"_v=\"+Date.now()+location.hash)}catch(e){location.reload()}\n    };\n    try{\n      window.__bgHardReloading=true;\n      var jobs=[];\n      if(\"serviceWorker\" in navigator){\n        jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){\n          return Promise.all(rs.map(function(r){return r.unregister()}));\n        }).catch(function(){}));\n      }\n      if(window.caches&&caches.keys){\n        jobs.push(caches.keys().then(function(ks){\n          return Promise.all(ks.map(function(k){return caches.delete(k)}));\n        }).catch(function(){}));\n      }\n      Promise.race([\n        Promise.all(jobs).catch(function(){}),\n        new Promise(function(res){setTimeout(res,2500)})\n      ]).then(go,go);\n      setTimeout(go,3000);\n    }catch(e){go()}\n  }";
 
+const OLD_OPEN_RE =
+  /var w=window\.open\(j\.url,"_blank","noopener,noreferrer"\);[\s\S]*?if\(!w&&j\.url\)location\.href=j\.url;/;
+const NEW_OPEN =
+  'var w=null;\n' +
+  '        try{w=window.open(j.url,"_system")}catch(e){}\n' +
+  '        if(!w){try{w=window.open(j.url,"_blank","noopener,noreferrer")}catch(e){}}\n' +
+  '        if(!w&&j.url){try{location.href=j.url}catch(e){}}';
+
+/** Для Android Capacitor внешний браузер открывается через "_system". */
+function upgradeOpen(js) {
+  if (js.includes('window.open(j.url,"_system")')) return js;
+  return js.replace(OLD_OPEN_RE, NEW_OPEN);
+}
+
 export function apply(js) {
   if (js.includes(MARKER)) {
     // Upgrade previously-patched bundle: fix double-reload/crash on update.
@@ -150,11 +164,11 @@ export function apply(js) {
     const oldNativeCrlf = OLD_NATIVE.replace(/\n/g, '\r\n');
     const newNativeCrlf = NEW_NATIVE.replace(/\n/g, '\r\n');
     if (out.includes(oldNativeCrlf)) out = out.replace(oldNativeCrlf, newNativeCrlf);
-    return out;
+    return upgradeOpen(out);
   }
   const i = js.indexOf(START);
   if (i === -1) return js;
   const k = js.indexOf(END, i);
   if (k === -1) return js;
-  return js.slice(0, i) + NEW + js.slice(k);
+  return upgradeOpen(js.slice(0, i) + NEW + js.slice(k));
 }

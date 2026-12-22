@@ -218,13 +218,13 @@ test('в APK «Обновить» открывает APK, а не окно чт�
   await page.waitForTimeout(800);
   await page.evaluate(() => {
     window.__openedUrls = [];
-    window.open = (u) => { window.__openedUrls.push(u); return {}; };
+    window.open = (u, target) => { window.__openedUrls.push([u, target]); return {}; };
     if (window.Capacitor) window.Capacitor.isNativePlatform = () => true;
     window.__checkAppUpdate && window.__checkAppUpdate();
   });
   const banner = page.locator('#app-update-banner');
   await expect(banner).toBeVisible();
   await banner.getByText('Обновить', { exact: true }).click();
-  expect(await page.evaluate(() => window.__openedUrls)).toEqual(['https://example.com/app.apk']);
+  expect(await page.evaluate(() => window.__openedUrls)).toEqual([['https://example.com/app.apk', '_system']]);
   await expect(page.locator('.modal-backdrop')).toHaveCount(0);
 });
