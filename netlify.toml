@@ -1,0 +1,8 @@
+# Netlify: подключение репозитория (New site from Git) без ручных настроек.
+# Сайт лежит в web/, publish = "." относительно base.
+[build]
+  base = "web"
+  publish = "."
+  command = ""
+
+# Прокси /azbyka/* и /radiovera/* описаны в web/_redirects.

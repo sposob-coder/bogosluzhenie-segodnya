@@ -126,6 +126,18 @@ Netlify/Vercel (`web/_redirects`, `web/vercel.json`) — GitHub Pages прокс
 молитвенные правила, а живые богослужения подгружаются только при наличии
 прокси.
 
+Основной адрес веб-версии — <https://bogosluzhenie.netlify.app>: там прокси
+`/azbyka/*` и `/radiovera/*` работают на том же хосте, поэтому живой календарь
+и богослужения грузятся без Cloudflare Worker. Деплой из папки `web/`:
+
+```bash
+npx netlify-cli deploy --prod --dir=web
+```
+
+Для деплоя из GitHub достаточно подключить репозиторий к Netlify: корневой
+`netlify.toml` задаёт `base = "web"`, заголовки — `web/_headers`, прокси —
+`web/_redirects`.
+
 ## Обновление внутри приложения
 
 `version.json` читается с `raw.githubusercontent.com/.../main/version.json`.

@@ -118,7 +118,7 @@
         <p class="sub">Тексты богослужений на каждый день</p>
       </header>
 
-      <a class="cta" href="./">Открыть приложение</a>
+      <a class="cta" href="https://bogosluzhenie.netlify.app/">Открыть приложение</a>
       <a class="cta secondary" href="#" id="add-home">Как добавить значок на экран iPhone</a>
 
       <div class="card" id="steps">
@@ -126,9 +126,7 @@
         <ol>
           <li>
             <span class="step-n">1</span>
-            Откройте эту страницу в браузере <strong>Safari</strong>
-            (иконка 🧭 на экране iPhone; Chrome и Яндекс тоже работают, но
-            меню там выглядит иначе).
+            Нажмите кнопку <strong>«Открыть приложение»</strong> выше — откроется <strong>bogosluzhenie.netlify.app</strong> в браузере <strong>Safari</strong> (иконка 🧭 на экране iPhone; Chrome и Яндекс тоже работают, но меню там выглядит иначе).
           </li>
           <li>
             <span class="step-n">2</span>
@@ -174,17 +172,60 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>Android</h2>
-        <p style="margin: 0">
-          APK-сборку для Android см. в
-          <a href="https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest">релизах репозитория</a>.
+      <div class="card" id="android">
+        <h2>Android — как скачать и установить</h2>
+        <a class="cta" style="margin-top: 4px" href="https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk">Скачать APK (последняя версия)</a>
+        <p style="margin: 12px 0 0; color: var(--muted); font-size: 15px">
+          Кнопка сразу скачивает файл <strong>bogosluzhenie_segodnya.apk</strong> — это и есть
+          приложение для Android. Устанавливать его нужно только один раз, дальше
+          обновления приходят внутри приложения.
         </p>
+        <ol style="margin-top: 14px">
+          <li>
+            <span class="step-n">1</span>
+            Нажмите <strong>«Скачать APK»</strong> выше. Начнётся загрузка файла
+            <code>bogosluzhenie_segodnya.apk</code> (около 65 МБ). Если браузер
+            спросит разрешение на загрузку — нажмите <strong>«Скачать»</strong>.
+          </li>
+          <li>
+            <span class="step-n">2</span>
+            Когда файл скачается, откройте его: в шторке уведомлений нажмите на
+            скачанный файл или зайдите в <strong>«Файлы» → «Загрузки»</strong> и
+            коснитесь <code>bogosluzhenie_segodnya.apk</code>.
+          </li>
+          <li>
+            <span class="step-n">3</span>
+            Телефон может написать <strong>«Установка из неизвестных источников»</strong> —
+            это обычное предупреждение для приложений не из Play Маркета.
+            Нажмите <strong>«Настройки»</strong> → включите <strong>«Разрешить установку»</strong>
+            для браузера, которым скачивали, и вернитесь назад.
+          </li>
+          <li>
+            <span class="step-n">4</span>
+            Нажмите <strong>«Установить»</strong>. Если система спросит про
+            <strong>Play Защиту</strong> — выберите <strong>«Установить всё равно»</strong>.
+          </li>
+          <li>
+            <span class="step-n">5</span>
+            Готово: на экране появится значок <strong>«Богослужение»</strong>.
+            Откройте его — при первом запуске нужен интернет.
+          </li>
+        </ol>
+        <div class="note">
+          <strong>Если кнопка не сработала.</strong> Откройте
+          <a href="https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest">страницу релизов</a>
+          и в разделе <strong>Assets</strong> скачайте файл
+          <code>bogosluzhenie_segodnya.apk</code>.
+        </div>
+        <div class="note">
+          <strong>Если ссылка не открывается.</strong> GitHub иногда недоступен в
+          России — тогда включите VPN или попросите помочь того, у кого сайт открывается:
+          файл можно переслать в мессенджере и открыть прямо из переписки.
+        </div>
       </div>
 
       <footer>
-        Приложение работает как веб-приложение (PWA) — App Store и
-        платная подписка не нужны.
+        iPhone — веб-приложение (PWA) без App Store и подписки. Android — APK-файл без Play Маркета.
       </footer>
     </div>
 

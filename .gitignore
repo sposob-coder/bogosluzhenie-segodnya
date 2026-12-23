@@ -128,3 +128,4 @@ test-results/
 playwright-report/
 blob-report/
 web/downloads/
+.netlify/
