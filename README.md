@@ -138,6 +138,9 @@ npx netlify-cli deploy --prod --dir=web
 `netlify.toml` задаёт `base = "web"`, заголовки — `web/_headers`, прокси —
 `web/_redirects`.
 
+Лендинг (презентация приложения) — `web/landing.html`, скриншоты в `web/landing/`.
+Страница установки — `web/install.html`.
+
 ## Обновление внутри приложения
 
 `version.json` читается с `raw.githubusercontent.com/.../main/version.json`.

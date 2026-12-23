@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1e9d6" />
+    <meta name="description" content="Богослужение сегодня — календарь дня, тропари, чтения, богослужения и молитвы в одном месте. Крупный шрифт, тёмная тема, работает на телефоне и в браузере." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Богослужение сегодня" />
+    <meta property="og:title" content="Богослужение сегодня — всё нужное на каждый день в одном месте" />
+    <meta property="og:description" content="Календарь с иконами, тропари, Евангелие и Апостол дня, богослужения и молитвы. Крупный шрифт и тёмная тема — читать с телефона удобно." />
+    <meta property="og:image" content="./landing/calendar.jpg" />
+    <title>Богослужение сегодня — о приложении</title>
+    <style>
+      :root {
+        --bg: #faf7f0;
+        --panel: #f1e9d6;
+        --card: #fff;
+        --ink: #2a2622;
+        --muted: #6b6459;
+        --line: #e2d9c4;
+        --accent: #7a5c2e;
+        --accent-soft: #efe6d3;
+        --shadow: 0 8px 28px rgba(60, 45, 20, 0.12);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 72px; }
+      header.top {
+        display: flex; align-items: center; gap: 14px;
+        padding: 22px 0 6px;
+      }
+      header.top img { width: 56px; height: 56px; border-radius: 14px; box-shadow: var(--shadow); }
+      header.top .name { font: 600 19px/1.2 Georgia, "Times New Roman", serif; }
+      header.top .ver { color: var(--muted); font-size: 14px; }
+      header.top .spacer { flex: 1 1 auto; }
+      header.top a {
+        color: var(--accent); font-size: 15px; text-decoration: none;
+        border: 1.5px solid var(--accent); border-radius: 999px; padding: 8px 14px; white-space: nowrap;
+      }
+      header.top a:hover { background: var(--accent-soft); }
+
+      .hero { text-align: center; padding: 28px 0 8px; }
+      h1 {
+        font: 700 clamp(28px, 5vw, 44px)/1.15 Georgia, "Times New Roman", serif;
+        margin: 0 0 12px; color: var(--accent);
+      }
+      .lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); margin: 0 auto; max-width: 720px; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 26px 0 6px; }
+      .btn {
+        display: inline-block; padding: 14px 22px; border-radius: 14px;
+        background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 17px;
+      }
+      .btn:hover { filter: brightness(1.07); }
+      .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+      .btn.ghost:hover { background: var(--accent-soft); filter: none; }
+      .btn small { display: block; font-weight: 400; font-size: 13px; opacity: .85; }
+      .hint { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+
+      h2 {
+        font: 700 clamp(22px, 3vw, 28px)/1.25 Georgia, "Times New Roman", serif;
+        margin: 0 0 14px; color: var(--accent);
+      }
+      section { margin-top: 52px; }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+        padding: 24px; box-shadow: var(--shadow);
+      }
+      .card + .card { margin-top: 18px; }
+      p { margin: 0 0 12px; }
+      p:last-child { margin-bottom: 0; }
+      .quote {
+        border-left: 4px solid var(--accent); background: var(--panel);
+        border-radius: 0 14px 14px 0; padding: 16px 18px; margin: 18px 0 0;
+        font-family: Georgia, "Times New Roman", serif; font-size: 17px;
+      }
+      .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+      ul.check { list-style: none; margin: 0; padding: 0; }
+      ul.check li { padding: 0 0 0 30px; margin: 10px 0; position: relative; }
+      ul.check li::before {
+        content: "✛"; position: absolute; left: 0; top: 0; color: var(--accent); font-size: 17px;
+      }
+      ol.steps { margin: 0; padding-left: 24px; }
+      ol.steps li { margin: 10px 0; }
+      .step-n {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; margin-right: 8px; border-radius: 50%;
+        background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700;
+      }
+      .phones { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      figure {
+        margin: 0; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 22px; padding: 12px; text-align: center;
+      }
+      figure img {
+        width: 100%; max-width: 300px; height: auto; border-radius: 14px;
+        display: block; margin: 0 auto; border: 1px solid var(--line); background: #fff;
+      }
+      figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+      .tag {
+        display: inline-block; background: var(--accent-soft); color: var(--accent);
+        border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; margin: 0 6px 8px 0;
+      }
+      table.cmp { width: 100%; border-collapse: collapse; font-size: 16px; }
+      table.cmp th, table.cmp td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      table.cmp th { color: var(--muted); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .02em; }
+      table.cmp td.yes { color: #2f6b3f; font-weight: 600; }
+      table.cmp td.no { color: #a8483a; }
+      table.cmp tr.us td { background: var(--panel); }
+      /* Мобильная версия таблицы: каждая строка — карточка «параметр / у других / у нас» */
+      .cmp-mobile { display: none; }
+      .cmp-mobile .row {
+        background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+        padding: 14px 16px; margin-bottom: 12px;
+      }
+      .cmp-mobile .q { font-weight: 600; margin: 0 0 8px; }
+      .cmp-mobile .line { margin: 0 0 4px; font-size: 15px; }
+      .cmp-mobile .line span { color: var(--muted); font-size: 13px; display: block; }
+      .cmp-mobile .line.no { color: #a8483a; }
+      .cmp-mobile .line.yes { color: #2f6b3f; font-weight: 600; }
+      .plan li { margin: 12px 0; }
+      .plan b { color: var(--accent); }
+      footer.foot {
+        margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line);
+        color: var(--muted); font-size: 15px; text-align: center;
+      }
+      footer.foot a { color: var(--accent); }
+      code { background: var(--panel); border-radius: 6px; padding: 1px 6px; font-size: 15px; }
+      @media (max-width: 720px) {
+        body { font-size: 16px; }
+        .card { padding: 18px; }
+        header.top { flex-wrap: wrap; }
+        table.cmp { display: none; }
+        .cmp-mobile { display: block; }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17140f; --panel: #241f17; --card: #1e1a14; --ink: #ece4d5;
+          --muted: #b3a893; --line: #3a3226; --accent: #d9b573; --accent-soft: #2f281d;
+          --shadow: 0 8px 28px rgba(0, 0, 0, .45);
+        }
+        figure img { background: #17140f; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <img src="./icons/icon-180.png" alt="Значок приложения «Богослужение сегодня»" />
+        <div>
+          <div class="name">Богослужение сегодня</div>
+          <div class="ver">версия 2.0.9 · Android, iPhone и браузер</div>
+        </div>
+        <div class="spacer"></div>
+        <a href="https://bogosluzhenie.netlify.app/">Открыть приложение</a>
+      </header>
+
+      <div class="hero">
+        <h1>Всё нужное для молитвы —<br />в одном месте</h1>
+        <p class="lead">
+          Календарь дня с иконами, тропари, Евангелие и Апостол, богослужения, каноны,
+          молитвенное правило, Псалтирь и Библия. Открывается за секунду, работает
+          на телефоне и в браузере на компьютере — и читается крупно.
+        </p>
+        <div class="cta-row">
+          <a class="btn" href="https://bogosluzhenie.netlify.app/">Пользоваться в браузере<small>без установки, на телефоне и ПК</small></a>
+          <a class="btn ghost" href="https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk">Скачать APK<small>для Android</small></a>
+          <a class="btn ghost" href="./install.html">Установить на iPhone<small>шаги для Safari</small></a>
+        </div>
+        <p class="hint">Бесплатно. Без рекламы, регистрации и подписки.</p>
+      </div>
+
+      <section>
+        <div class="card">
+          <h2>О чём это приложение</h2>
+          <p>
+            Приложений и сайтов с православными текстами много: богослужебные указания,
+            электронные календари, порталы вроде Азбуки, молитвословы в отдельных файлах.
+            Каждое хорошо делает своё дело. Но утром, чтобы прочитать утренние молитвы,
+            нужно открыть один сайт, тропарь — другой, чтения — третий, а каноны искать четвёртый.
+          </p>
+          <p>
+            <strong>«Богослужение сегодня» собрал это в одном месте.</strong> На главном
+            экране — день, икона и праздник, тропари дня, Евангелие и Апостол с возможностью
+            послушать. Дальше — последование богослужений (вечерня, утреня, часы, литургия),
+            молитвенное правило, каноны, Псалтирь, Библия и помянник.
+          </p>
+          <p>
+            Так собрано не «для рынка», а <strong>для себя</strong>: автор пользуется этим
+            каждый день и делится тем, что сложилось у него дома. Поэтому здесь нет
+            рекламы, аккаунтов и платных разделов — только тексты.
+          </p>
+          <div class="quote">
+            «Собрано с разных православных сайтов то, что нужно ежедневно или по праздникам,
+            и сведено в один удобный вид».
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Что обычно мешает читать с телефона — и как это решено здесь</h2>
+        <div class="card">
+          <p>
+            Почти в каждом подобном приложении есть один и тот же недостаток:
+            <strong>нельзя увеличить шрифт</strong>. Текст остаётся мелким, и читать
+            с телефона — особенно в церкви, на ходу или вечером при тусклом свете —
+            по-настоящему неудобно. Приходится щуриться, приближать страницу пальцами
+            (и терять разметку) или включать масштабирование во всей системе.
+          </p>
+          <p>
+            <strong>Здесь эта проблема решена.</strong> В настройках приложения размер
+            текста меняется кнопками <code>A−</code> и <code>A+</code> от 14 до 34 пикселей
+            и сразу применяется ко всем разделам: календарь, тропари, чтения, каноны,
+            Псалтирь. Рядом — тёмная тема для чтения вечером и при слабом свете.
+          </p>
+          <div class="phones">
+            <figure>
+              <img src="./landing/font-size.jpg" alt="Настройки: размер шрифта от 14 до 34 пикселей, кнопки A− и A+" loading="lazy" />
+              <figcaption>Размер текста — кнопками A− и A+, от 14 до 34 пикселей</figcaption>
+            </figure>
+            <figure>
+              <img src="./landing/reading.jpg" alt="Чтение канонов крупным шрифтом на телефоне" loading="lazy" />
+              <figcaption>Тот же текст, но набранный крупно — читать удобно</figcaption>
+            </figure>
+            <figure>
+              <img src="./landing/dark-theme.jpg" alt="Тёмная тема приложения" loading="lazy" />
+              <figcaption>Тёмная тема — для вечернего и ночного чтения</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Что внутри</h2>
+        <div class="grid">
+          <div class="card">
+            <h2 style="font-size: 20px">Каждый день</h2>
+            <div>
+              <span class="tag">Календарь</span><span class="tag">Иконы святых</span>
+              <span class="tag">Тропари дня</span><span class="tag">Евангелие</span>
+              <span class="tag">Апостол</span>
+            </div>
+            <p style="margin-top: 12px">
+              Дата, пост и глас, праздники и святые, икона праздника — по нажатию
+              увеличивается на весь экран. Рядом тропари дня, Евангелие и Апостол —
+              читать или слушать.
+            </p>
+            <figure style="margin-top: 16px; background: transparent; border: 0; padding: 0">
+              <img src="./landing/calendar.jpg" alt="Главный экран: календарь дня с иконой и праздником" loading="lazy" />
+              <figcaption>Главный экран — «Календарь»</figcaption>
+            </figure>
+          </div>
+          <div class="card">
+            <h2 style="font-size: 20px">Молитвы и богослужения</h2>
+            <ul class="check">
+              <li>Последование богослужения: вечерня, утреня, 1-й, 3-й, 6-й, 9-й час, литургия</li>
+              <li>Молитвенное правило, каноны, в том числе «Три канона совмещённые»</li>
+              <li>Псалтирь со стасиями, Священное Писание, помянник</li>
+              <li>Аудиозаписи служб и канонов</li>
+              <li>Экспорт текста в DOCX и PDF — распечатать или переслать</li>
+              <li>Закладки, предзагрузка служб на завтра, данные вашего храма</li>
+            </ul>
+            <figure style="margin-top: 16px; background: transparent; border: 0; padding: 0">
+              <img src="./landing/menu.jpg" alt="Меню разделов приложения" loading="lazy" />
+              <figcaption>Разделы приложения</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card">
+          <h2>Чем это отличается от похожих сайтов</h2>
+          <table class="cmp">
+            <thead>
+              <tr>
+                <th>Что важно на телефоне</th>
+                <th>Обычные сайты и приложения</th>
+                <th>«Богослужение сегодня»</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Крупный шрифт текста</td>
+                <td class="no">Как правило, нет</td>
+                <td class="yes">Есть: 14–34 пикселя кнопками A−/A+</td>
+              </tr>
+              <tr>
+                <td>Всё нужное за один вход</td>
+                <td class="no">Календарь отдельно, тропари отдельно, чтения отдельно</td>
+                <td class="yes">День, праздники, тропари, чтения и службы в одном месте</td>
+              </tr>
+              <tr>
+                <td>Без регистрации и оплаты</td>
+                <td class="no">Часто бесплатна только часть, остальное — по подписке</td>
+                <td class="yes">Всё бесплатно, без аккаунта</td>
+              </tr>
+              <tr>
+                <td>Работает без установки</td>
+                <td class="no">Только приложение из магазина</td>
+                <td class="yes">Веб-версия в браузере + APK + значок на iPhone</td>
+              </tr>
+              <tr>
+                <td>Чтение без сети</td>
+                <td class="no">Разное</td>
+                <td class="yes">Открытые разделы сохраняются в память телефона</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="cmp-mobile">
+            <div class="row">
+              <p class="q">Крупный шрифт текста</p>
+              <p class="line no"><span>Обычно</span>Как правило, нет</p>
+              <p class="line yes"><span>Здесь</span>Есть: 14–34 пикселя кнопками A−/A+</p>
+            </div>
+            <div class="row">
+              <p class="q">Всё нужное за один вход</p>
+              <p class="line no"><span>Обычно</span>Календарь отдельно, тропари отдельно, чтения отдельно</p>
+              <p class="line yes"><span>Здесь</span>День, праздники, тропари, чтения и службы в одном месте</p>
+            </div>
+            <div class="row">
+              <p class="q">Без регистрации и оплаты</p>
+              <p class="line no"><span>Обычно</span>Часто бесплатна только часть, остальное — по подписке</p>
+              <p class="line yes"><span>Здесь</span>Всё бесплатно, без аккаунта</p>
+            </div>
+            <div class="row">
+              <p class="q">Работает без установки</p>
+              <p class="line no"><span>Обычно</span>Только приложение из магазина</p>
+              <p class="line yes"><span>Здесь</span>Веб-версия в браузере + APK + значок на iPhone</p>
+            </div>
+            <div class="row">
+              <p class="q">Чтение без сети</p>
+              <p class="line no"><span>Обычно</span>Разное</p>
+              <p class="line yes"><span>Здесь</span>Открытые разделы сохраняются в память телефона</p>
+            </div>
+          </div>
+          <p class="hint" style="margin-top: 14px">
+            Сравнение сделано по мотивам обычных сайтов и приложений для богослужения —
+            без их критики: у каждого своя задача. Здесь выбрана одна — удобство ежедневного чтения.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="card">
+          <h2>Как начать пользоваться</h2>
+          <div class="grid">
+            <div>
+              <h3 style="margin: 0 0 8px; font-size: 18px">1. Прямо сейчас, без установки</h3>
+              <p>
+                Откройте <a href="https://bogosluzhenie.netlify.app/">bogosluzhenie.netlify.app</a>
+                в браузере телефона или компьютера — и пользуйтесь. Ничего скачивать
+                не нужно. Если хотите, чтобы приложение было под рукой, нажмите
+                «Поделиться» → «На экран „Домой“»: появится значок, и оно будет
+                открываться как обычное приложение.
+              </p>
+            </div>
+            <div>
+              <h3 style="margin: 0 0 8px; font-size: 18px">2. На Android — APK</h3>
+              <p>
+                Скачайте <a href="https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk">файл
+                <code>bogosluzhenie_segodnya.apk</code></a> и откройте его. Подробные
+                шаги — на странице <a href="./install.html">«Как установить»</a>.
+              </p>
+            </div>
+            <div>
+              <h3 style="margin: 0 0 8px; font-size: 18px">3. На компьютере</h3>
+              <p>
+                Веб-версия одинаково работает и на большом экране: удобно читать дома,
+                распечатать тропарь или показать текст в приходе.
+                <a href="https://bogosluzhenie.netlify.app/">Открыть на компьютере →</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card plan">
+          <h2>Что появится дальше</h2>
+          <p>
+            Приложение живое и будет расти — прежде всего там, где сейчас нужно
+            искать тексты по разным сайтам. В планах на ближайшее время:
+          </p>
+          <ul class="check">
+            <li><b>Службы Великого поста</b> — в том числе Великий покаянный канон Андрея Критского, который прихожане чаще всего читают с телефона во время постных богослужений.</li>
+            <li><b>Пасхальный канон</b> — «Воскресение Христово видевше».</li>
+            <li><b>Пасхальные часы</b> — те, что читают вместо утренних и вечерних молитв на Светлой седмице.</li>
+            <li>Дальше — по вашим предложениям: расскажите, чего не хватает.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="card">
+          <h2>Слово к читателю</h2>
+          <p>
+            Автор делал это не «продукт» и не для продажи. Это личный
+            рабочий инструмент, который сложился из того, чем он пользуется каждое утро
+            и вечером. Им хочется поделиться — и услышать <strong>критическое мнение</strong>: что неудобно, что лишнее, чего не хватает, что стоит исправить
+            или добавить.
+          </p>
+          <p>
+            Напишите об этом — любое замечание принимается спокойно и по делу:
+          </p>
+          <p>
+            <a class="btn" href="https://github.com/sposob-coder/bogosluzhenie-segodnya/issues">Написать отзыв или предложение</a>
+          </p>
+          <p class="hint">
+            В отзыве достаточно пары строк: чем пользуетесь, что неудобно, чего не хватает.
+            Можно писать и о том, что нравится.
+          </p>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p>
+          <a href="https://bogosluzhenie.netlify.app/">Открыть приложение</a> ·
+          <a href="./install.html">Как установить</a> ·
+          <a href="https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest">Скачать APK</a> ·
+          <a href="https://github.com/sposob-coder/bogosluzhenie-segodnya/issues">Обратная связь</a>
+        </p>
+        <p>
+          Тексты богослужений приведены по открытым православным источникам
+          (Азбука веры, Радио «Вера»). Приложение бесплатное, без рекламы и подписки.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
