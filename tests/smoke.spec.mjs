@@ -68,6 +68,8 @@ test('шапка по центру на всех трёх экранах', async
 
 test('подвал не плавает и стоит в конце страницы', async ({ page }) => {
   await gotoService(page);
+  // последование грузится с сервера: ждём, пока подвал появится в разметке
+  await expect(page.locator('.service-footer')).toBeVisible({ timeout: 20000 });
   const info = await page.evaluate(() => {
     const f = document.querySelector('.service-footer');
     if (!f) return null;
@@ -179,11 +181,12 @@ test('«Три канона совмещенные» — совмещённый 
   await page.locator('[data-rule-id="prayer"]').click();
   await page.locator('[data-rule-id="kanony-all"]').click();
   const content = page.locator('.worship-content');
-  await expect(content).toContainText('Поми́луй мя, Бо́же', { timeout: 15000 });
+  await expect(content).toContainText('Поми́луй мя, Бо́же', { timeout: 30000 });
   expect(await content.innerHTML()).not.toContain('kanon-part');
-  const full = await content.textContent();
-  expect(full).toContain('Пресвята́я Богоро́дице');
-  expect(full).toContain('Святы́й А́нгеле');
+  // ударения приходят combining-знаками и в разных изданиях стоят по-разному — сверяем без них
+  const full = (await content.textContent()).replace(/[\u0300-\u036f]/g, '');
+  expect(full).toContain('Пресвятая Богородице');
+  expect(full).toContain('Святый Ангеле');
   expect(full).toContain('Молитвы предначинательные');
   expect(full).toContain('Отче наш');
   expect(full).toContain('Псалом 50');
@@ -209,6 +212,21 @@ test('стартовый экран: икона увеличивается, «Т
   expect(after).toBeGreaterThan(before + 50);
   await icon.click();
   expect(Math.round((await icon.boundingBox()).width)).toBe(Math.round(before));
+});
+
+test('стартовый экран: раскрытый тропарь поднимается к верху страницы', async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 600 });
+  await page.goto('/');
+  await expect(page.locator('.splash-tropary details').first()).toBeVisible({ timeout: 15000 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(300);
+  const details = page.locator('.splash-tropary details').first();
+  await details.locator('summary').click();
+  await expect(details).toHaveAttribute('open', '');
+  await page.waitForTimeout(900);
+  const box = await details.boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeLessThan(120);
 });
 
 test('баннер обновления появляется при новой версии', async ({ page }) => {

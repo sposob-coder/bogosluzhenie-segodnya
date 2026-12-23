@@ -71,6 +71,12 @@ function proxyToAzbyka(req, res, targetPath, base = AZBYKA_BASE) {
   if (req.headers.range) options.headers['Range'] = req.headers.range;
 
   const proxyReq = https.request(options, (proxyRes) => {
+    // Обрыв соединения с azbyka в середине ответа эмитит 'error' на потоке:
+    // без слушателя это uncaught exception и падение всего сервера.
+    proxyRes.on('error', (err) => {
+      console.error('Proxy stream error:', err.message);
+      res.destroy();
+    });
     const headers = { ...proxyRes.headers };
     // Разрешаем CORS для нашего домена
     headers['Access-Control-Allow-Origin'] = '*';
@@ -86,6 +92,7 @@ function proxyToAzbyka(req, res, targetPath, base = AZBYKA_BASE) {
 
   proxyReq.on('error', (err) => {
     console.error('Proxy error:', err.message);
+    if (res.headersSent) { res.end(); return; }
     res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Bad gateway: ' + err.message);
   });

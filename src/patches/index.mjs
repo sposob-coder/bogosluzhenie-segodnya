@@ -17,6 +17,7 @@ import { apply as splashError } from './splash-error.mjs';
 import { apply as splashEnhance } from './splash-enhance.mjs';
 import { apply as calendarIcon } from './calendar-icon.mjs';
 import { apply as canonsPreface } from './canons-preface.mjs';
+import { apply as troparyTop } from './tropary-top.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -127,6 +128,11 @@ export const patches = [
     name: 'canons-preface',
     apply: canonsPreface,
     markers: ['/*NAV82_CANONS_PREFACE*/', 'Молитвы предначинательные'],
+  },
+  {
+    name: 'tropary-top',
+    apply: troparyTop,
+    markers: ['/*NAV82_TROPARY_TOP*/', '.splash-tropary'],
   },
   {
     name: 'qr-links',

@@ -1,32 +1,50 @@
 /**
  * Если в конце списка святых календаря есть празднование иконы Богородицы
  * («иконы Богородицы „Нечаянная Радость“»), под этой строкой показываем
- * изображение иконы. Сначала — проверенный словарь, затем API ru.wikipedia.org
- * (CORS origin=*). Если картинки нет, ничего не вставляем.
- * Идемпотентен.
+ * изображение иконы. Образы берутся из каталога https://pravicon.com/b
+ * (словарь calendar-icons-data.mjs: по одному образу на икону, первый в
+ * каталоге). Если в словаре названия нет — пробуем API ru.wikipedia.org.
+ * Работает на стартовом экране (.splash-calendar-body) и в виджете
+ * «Православный календарь» (.calendar-body). Идемпотентен.
  */
+
+import { ICONS } from './calendar-icons-data.mjs';
 
 const MARKER = '/*NAV82_CALENDAR_ICON*/';
 const EM_START = 'function Em({';
 const EM_BODY = 'onAudioClose:d}){';
+const OLD_HOOK = 'S.useEffect(()=>{const box=document.querySelector(".splash-calendar-body")';
+const NEW_HOOK = 'S.useEffect(()=>{BgFeastDecorate()},[e]);';
 
-const HELPER = `/*NAV82_CALENDAR_ICON*/
+const HELPER = `${MARKER}
 const BgFeastIconCache={};
-const BgFeastIconDict={
-  "нечаянная радость":"https://upload.wikimedia.org/wikipedia/commons/7/73/Nechayannay_Radost_009.jpg",
-  "владимирская":"https://upload.wikimedia.org/wikipedia/commons/c/cb/Vladimirskaja_ikona_Bo%C5%BEiej_Materi.jpg",
-  "казанская":"https://upload.wikimedia.org/wikipedia/commons/0/07/%D0%9C%D0%BE%D1%81%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0.jpg",
-  "почаевская":"https://upload.wikimedia.org/wikipedia/commons/e/ef/Pochaevskaya.jpg",
-  "смоленская":"https://upload.wikimedia.org/wikipedia/commons/1/14/Odigitriya_Smolenskaya_Dionisiy.jpg",
-  "тихвинская":"https://upload.wikimedia.org/wikipedia/commons/8/8f/%D0%A2%D0%B8%D1%85%D0%B2%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_%D0%91%D0%BE%D0%B6%D0%B8%D0%B5%D0%B9_%D0%9C%D0%B0%D1%82%D0%B5%D1%80%D0%B8.jpg"
-};
+const BgFeastIconDict=${JSON.stringify(ICONS)};
+function BgFeastIconNorm(s){
+  return String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
+    .toLowerCase().replace(/ё/g,"е")
+    .replace(/\\([^)]*\\)/g," ")
+    .replace(/[«»"'\\\`]/g," ")
+    .replace(/[^а-яa-z0-9\\s-]/g," ")
+    .replace(/\\s+/g," ").trim();
+}
+function BgFeastIconLookup(name){
+  const q=BgFeastIconNorm(name);
+  if(!q)return"";
+  if(BgFeastIconDict[q])return BgFeastIconDict[q];
+  let best="",bl=1e9;
+  for(const k in BgFeastIconDict){
+    if(k.indexOf(q)>=0||q.indexOf(k)>=0){
+      if(k.length<bl){bl=k.length;best=k;}
+    }
+  }
+  return best?BgFeastIconDict[best]:"";
+}
 async function BgFeastIcon(name){
-  const k=String(name||"").trim().toLowerCase();
+  const k=BgFeastIconNorm(name);
   if(!k)return"";
   if(BgFeastIconCache[k])return BgFeastIconCache[k];
-  for(const key of Object.keys(BgFeastIconDict)){
-    if(k.includes(key))return BgFeastIconCache[k]=BgFeastIconDict[key];
-  }
+  const hit=BgFeastIconLookup(name);
+  if(hit)return BgFeastIconCache[k]=hit;
   try{
     const u="https://ru.wikipedia.org/w/api.php?action=query&titles="+encodeURIComponent(name)+
       "&prop=pageimages&piprop=original&format=json&origin=*";
@@ -37,30 +55,72 @@ async function BgFeastIcon(name){
     return BgFeastIconCache[k]=src;
   }catch(e){return BgFeastIconCache[k]=""}
 }
+function BgFeastDecorate(){
+  const roots=document.querySelectorAll(".splash-calendar-body,.calendar-body");
+  for(const root of roots){
+    const spans=root.querySelectorAll("span");
+    for(const sp of spans){
+      if(sp.dataset.feastIcon)continue;
+      const txt=(sp.textContent||"").replace(/\\s+/g," ").trim();
+      const m=txt.match(/^иконы?\\s+Богородицы\\s+(.+)$/i);
+      if(!m)continue;
+      sp.dataset.feastIcon="1";
+      let name=m[1].trim();
+      const q=name.match(/[«"]([^»"]+)[»"]/);
+      if(q)name=q[1].trim();
+      name=name.replace(/[.;,]+$/,"").trim();
+      if(!name)continue;
+      BgFeastIcon(name).then(url=>{
+        if(!url)return;
+        const anchor=sp.nextElementSibling&&sp.nextElementSibling.tagName==="A"?sp.nextElementSibling:sp;
+        const img=document.createElement("img");
+        img.className="feast-icon";img.src=url;
+        img.alt="Икона Богородицы "+name;img.loading="lazy";
+        img.onerror=function(){this.remove()};
+        img.onclick=function(){window.open(url,"_blank","noopener")};
+        anchor.insertAdjacentElement("afterend",img);
+      }).catch(()=>{});
+    }
+  }
+}
+if(!window.__bgFeastObs){
+  window.__bgFeastObs=1;
+  try{
+    let t=0;
+    const mo=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(BgFeastDecorate,80)});
+    const start=()=>mo.observe(document.body,{childList:true,subtree:true});
+    if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+  }catch(e){}
+}
 `;
 
-const HOOK =
-  'S.useEffect(()=>{' +
-  'const box=document.querySelector(".splash-calendar-body");' +
-  'if(!box||box.querySelector(".feast-icon"))return;' +
-  'const re=/иконы?\\s+Богородицы\\s+[«"]([^»"]+)[»"]/i;' +
-  'const p=Array.from(box.querySelectorAll("p")).reverse().find(x=>re.test((x.textContent||"")));' +
-  'if(!p)return;' +
-  'const name=((p.textContent||"").match(re)||[])[1];' +
-  'if(!name)return;' +
-  'BgFeastIcon(name).then(url=>{' +
-  'if(!url||box.querySelector(".feast-icon"))return;' +
-  'const img=document.createElement("img");img.className="feast-icon";img.src=url;' +
-  'img.alt="Икона Богородицы "+name;img.loading="lazy";' +
-  'p.insertAdjacentElement("afterend",img)' +
-  '}).catch(()=>{})' +
-  '},[e]);';
-
 export function apply(js) {
-  if (js.includes(MARKER)) return js;
-  const i = js.indexOf(EM_START);
-  const body = js.indexOf(EM_BODY, i);
-  if (i < 0 || body < 0) throw new Error('[calendar-icon] не найден компонент Em');
-  const at = body + EM_BODY.length;
-  return js.slice(0, i) + HELPER + js.slice(i, at) + HOOK + js.slice(at);
+  let out = js;
+
+  // 1. Убрать прежний helper (если он уже встроен) — до function Em({
+  const mi = out.indexOf(MARKER);
+  if (mi >= 0) {
+    const em = out.indexOf(EM_START, mi);
+    if (em < 0) throw new Error('[calendar-icon] не найден компонент Em');
+    out = out.slice(0, mi) + out.slice(em);
+  }
+
+  // 2. Вставить helper перед function Em({
+  const em2 = out.indexOf(EM_START);
+  if (em2 < 0) throw new Error('[calendar-icon] не найден компонент Em');
+  out = out.slice(0, em2) + HELPER + out.slice(em2);
+
+  // 3. Заменить/добавить хук в Em
+  const oldHookStart = out.indexOf(OLD_HOOK);
+  if (oldHookStart >= 0) {
+    const oldHookEnd = out.indexOf('},[e]);', oldHookStart);
+    if (oldHookEnd < 0) throw new Error('[calendar-icon] не найден конец прежнего хука');
+    out = out.slice(0, oldHookStart) + NEW_HOOK + out.slice(oldHookEnd + '},[e]);'.length);
+  } else {
+    const body = out.indexOf(EM_BODY);
+    if (body < 0) throw new Error('[calendar-icon] не найдено тело Em');
+    const at = body + EM_BODY.length;
+    out = out.slice(0, at) + NEW_HOOK + out.slice(at);
+  }
+  return out;
 }

@@ -61,7 +61,7 @@ if (!css.includes('NAV82b')) {
 // Сборка должна быть воспроизводимой: никаких дат и случайных значений,
 // иначе каждый запуск даёт новый diff. Старый заголовок снимаем, чтобы он
 // не накапливался при --update-baseline.
-css = css.replace(/^\/\* built [^\n]*\*\/\n/, '');
+css = css.replace(/^(?:\/\* built [^\n]*\*\/\r?\n)+/, '');
 css = `/* built v${version} */\n` + css;
 
 const targets = [

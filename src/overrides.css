@@ -75,6 +75,6 @@
 .splash-tropary details{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--panel)}
 .splash-tropary summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--accent)}
 .splash-tropary .bg_content{padding:0 14px 12px;color:var(--text);font-family:Times New Roman,Times,Georgia,serif;line-height:1.55}
-.feast-icon{display:block;max-width:min(280px,80%);height:auto;margin:12px auto;border-radius:8px;box-shadow:var(--shadow)}
+.feast-icon{display:block;max-width:min(280px,80%);height:auto;margin:12px auto;border-radius:8px;box-shadow:var(--shadow);background:var(--card,#fff);cursor:zoom-in}
 .kanon-preface h3,.kanon-preface h4{font-family:Georgia,serif;color:var(--accent);text-align:center;margin:18px 0 10px}
 .kanon-preface .translate{color:var(--muted);font-size:.95em}
