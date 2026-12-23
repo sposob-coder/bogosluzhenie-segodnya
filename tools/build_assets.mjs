@@ -54,10 +54,13 @@ for (const patch of patches) {
 
 js = js.replace(/const APP_VERSION="[^"]*"/, `const APP_VERSION="${version}"`);
 
+// Правки CSS всегда перезаписываются целиком: src/overrides.css — источник
+// истины. Маркер позволяет вырезать прежний блок, в том числе если baseline
+// уже содержит собранный файл с правками (идемпотентность).
+const OVR = '/*NAV82_OVERRIDES*/';
 const overrides = fs.readFileSync(p('src/overrides.css'), 'utf8').trim();
-if (!css.includes('NAV82b')) {
-  css = css.trimEnd() + '\n\n' + overrides + '\n';
-}
+if (css.includes(OVR)) css = css.slice(0, css.indexOf(OVR));
+css = css.trimEnd() + '\n\n' + OVR + '\n' + overrides + '\n';
 // Сборка должна быть воспроизводимой: никаких дат и случайных значений,
 // иначе каждый запуск даёт новый diff. Старый заголовок снимаем, чтобы он
 // не накапливался при --update-baseline.

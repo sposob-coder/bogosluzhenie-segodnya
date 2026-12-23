@@ -4,6 +4,7 @@ import { apply as ruleMoveToSvc } from './rule-move-to-svc.mjs';
 import { apply as panikhidaView } from './panikhida-view.mjs';
 import { apply as prayerCanons } from './prayer-canons.mjs';
 import { apply as kanonyAllFull } from './kanony-all-full.mjs';
+import { apply as kanonyAllText } from './kanony-all-text.mjs';
 import { apply as nestedFolders } from './nested-folders.mjs';
 import { apply as menuClose } from './menu-close.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
@@ -16,7 +17,6 @@ import { apply as closeNoDupes } from './close-no-dupes.mjs';
 import { apply as splashError } from './splash-error.mjs';
 import { apply as splashEnhance } from './splash-enhance.mjs';
 import { apply as calendarIcon } from './calendar-icon.mjs';
-import { apply as canonsPreface } from './canons-preface.mjs';
 import { apply as troparyTop } from './tropary-top.mjs';
 
 /**
@@ -53,6 +53,11 @@ export const patches = [
     name: 'kanony-all-full',
     apply: kanonyAllFull,
     markers: ['KANONY_ALL_FULL', 'KANONY_ALL_DIRECT', '__isAll=e===am["kanony-all"]'],
+  },
+  {
+    name: 'kanony-all-text',
+    apply: kanonyAllText,
+    markers: ['/*NAV82_KANONY_TEXT*/', 'BgKanonyText', 'n=__isAll?BgKanonyText:BgPrayersLocal[e]'],
   },
   {
     name: 'prayer-canons',
@@ -123,11 +128,6 @@ export const patches = [
     name: 'calendar-icon',
     apply: calendarIcon,
     markers: ['/*NAV82_CALENDAR_ICON*/', 'BgFeastIcon(name)'],
-  },
-  {
-    name: 'canons-preface',
-    apply: canonsPreface,
-    markers: ['/*NAV82_CANONS_PREFACE*/', 'Молитвы предначинательные'],
   },
   {
     name: 'tropary-top',

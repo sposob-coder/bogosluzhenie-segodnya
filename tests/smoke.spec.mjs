@@ -187,11 +187,33 @@ test('«Три канона совмещенные» — совмещённый 
   const full = (await content.textContent()).replace(/[\u0300-\u036f]/g, '');
   expect(full).toContain('Пресвятая Богородице');
   expect(full).toContain('Святый Ангеле');
-  expect(full).toContain('Молитвы предначинательные');
+  // текст берётся из документа «Три канона.docx», а не с Азбуки
+  expect(full).toContain('Объединенные каноны Спасителю');
+  expect(full).toContain('Канон покаянный, Господу');
+  expect(full).toContain('Канон Богородице');
+  expect(full).toContain('Канон Ангелу хранителю');
   expect(full).toContain('Отче наш');
-  expect(full).toContain('Псалом 50');
-  expect(full).toContain('Слава:');
-  expect(full).toContain('И ныне:');
+  expect(full).toContain('Молитва ко Господу нашему Иисусу Христу');
+  expect(full).toContain('Молитва Ангелу хранителю');
+  expect(full).toContain('Достойно есть');
+  expect(full).not.toContain('Молитвы предначинательные');
+});
+
+test('«Икона Богородицы…» и полноэкранное изображение по клику', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('input[type="date"]').fill('2026-01-02');
+  await page.keyboard.press('Enter');
+  const span = page.locator('.splash-calendar-body span', { hasText: 'Богородицы' }).first();
+  await expect(span).toHaveText(/^Икона Богородицы/, { timeout: 20000 });
+  const icon = page.locator('.splash-calendar-body img.feast-icon').first();
+  await expect(icon).toBeVisible({ timeout: 20000 });
+  const before = (await icon.boundingBox()).width;
+  await icon.click();
+  const box = page.locator('.feast-lightbox img').first();
+  await expect(box).toBeVisible();
+  expect((await box.boundingBox()).width).toBeGreaterThan(before + 100);
+  await box.click();
+  await expect(page.locator('.feast-lightbox')).toHaveCount(0);
 });
 
 test('стартовый экран: икона увеличивается, «Тропари дня» закрыты', async ({ page }) => {

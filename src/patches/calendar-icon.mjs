@@ -55,14 +55,42 @@ async function BgFeastIcon(name){
     return BgFeastIconCache[k]=src;
   }catch(e){return BgFeastIconCache[k]=""}
 }
+function BgFeastZoom(url){
+  let box=document.querySelector(".feast-lightbox");
+  if(box)box.remove();
+  box=document.createElement("div");
+  box.className="feast-lightbox";
+  const im=document.createElement("img");
+  // в лайтбокс — полное изображение, а не миниатюру из каталога
+  im.src=url.replace(/_t\\.(jpg|jpeg|png|webp)$/i,".$1");im.alt="";
+  box.appendChild(im);
+  box.onclick=function(){box.remove();document.removeEventListener("keydown",onKey)};
+  function onKey(e){if(e.key==="Escape"){box.remove();document.removeEventListener("keydown",onKey)}}
+  document.addEventListener("keydown",onKey);
+  document.body.appendChild(box);
+}
+function BgFeastFixCase(root){
+  // «иконы Богородицы …» -> «Икона Богородицы …» (только в текстовых узлах,
+  // чтобы не потерять ссылки и разметку внутри строки)
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  let t;
+  while((t=w.nextNode())){
+    if(!/^\\s*икон[аы](?=\\s|$)/i.test(t.nodeValue))continue;
+    const par=t.parentElement;
+    const full=((par&&par.textContent)||"").replace(/\\s+/g," ").trim();
+    if(!/^икон[аы]\\s+Богородицы/i.test(full))continue;
+    t.nodeValue=t.nodeValue.replace(/^(\\s*)икон[аы]/i,"$1Икона");
+  }
+}
 function BgFeastDecorate(){
   const roots=document.querySelectorAll(".splash-calendar-body,.calendar-body");
   for(const root of roots){
+    BgFeastFixCase(root);
     const spans=root.querySelectorAll("span");
     for(const sp of spans){
       if(sp.dataset.feastIcon)continue;
       const txt=(sp.textContent||"").replace(/\\s+/g," ").trim();
-      const m=txt.match(/^иконы?\\s+Богородицы\\s+(.+)$/i);
+      const m=txt.match(/^икон[аы]?\\s+Богородицы\\s+(.+)$/i);
       if(!m)continue;
       sp.dataset.feastIcon="1";
       let name=m[1].trim();
@@ -77,7 +105,7 @@ function BgFeastDecorate(){
         img.className="feast-icon";img.src=url;
         img.alt="Икона Богородицы "+name;img.loading="lazy";
         img.onerror=function(){this.remove()};
-        img.onclick=function(){window.open(url,"_blank","noopener")};
+        img.onclick=function(){BgFeastZoom(url)};
         anchor.insertAdjacentElement("afterend",img);
       }).catch(()=>{});
     }

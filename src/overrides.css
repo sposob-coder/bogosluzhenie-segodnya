@@ -76,5 +76,12 @@
 .splash-tropary summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--accent)}
 .splash-tropary .bg_content{padding:0 14px 12px;color:var(--text);font-family:Times New Roman,Times,Georgia,serif;line-height:1.55}
 .feast-icon{display:block;max-width:min(280px,80%);height:auto;margin:12px auto;border-radius:8px;box-shadow:var(--shadow);background:var(--card,#fff);cursor:zoom-in}
+/* икона Богородицы по клику — на всю ширину страницы */
+.feast-lightbox{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:#0d0b09f2;cursor:zoom-out;padding:0}
+.feast-lightbox img{display:block;width:100%;max-width:100%;height:auto;max-height:100vh;object-fit:contain;background:#fff}
+/* «Три канона совмещённые» — текст из документа «Три канона.docx» */
+.kanon-title{font-family:Georgia,serif;color:var(--accent);text-align:center;margin:18px 0 10px;font-size:1.15em}
+.irmos{font-style:italic}
+.refrain{font-weight:600;color:var(--accent)}
 .kanon-preface h3,.kanon-preface h4{font-family:Georgia,serif;color:var(--accent);text-align:center;margin:18px 0 10px}
 .kanon-preface .translate{color:var(--muted);font-size:.95em}

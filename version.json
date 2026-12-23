@@ -1,6 +1,6 @@
 {
-  "version": "2.0.8",
+  "version": "2.0.9",
   "released": "2026-12-23",
-  "notes": "Иконы Богородицы из каталога pravicon.com (Новодворская, Спасительница утопающих и др.); раскрытый тропарь дня поднимается к верху стартового экрана",
+  "notes": "Икона Богородицы по клику на всю ширину; подпись «Икона Богородицы»; «Три канона» — текст из документа",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }
