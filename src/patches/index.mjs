@@ -18,6 +18,8 @@ import { apply as splashError } from './splash-error.mjs';
 import { apply as splashEnhance } from './splash-enhance.mjs';
 import { apply as calendarIcon } from './calendar-icon.mjs';
 import { apply as troparyTop } from './tropary-top.mjs';
+import { apply as velikiyPost } from './velikiy-post.mjs';
+import { apply as chtiFixes } from './chti-fixes.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -137,7 +139,22 @@ export const patches = [
   {
     name: 'qr-links',
     apply: qrLinks,
-    // Маркер — начало base64 новой картинки: если замена не прошла, его не будет.
+    // Маркер — начало base64 новой картинке: если замена не прошла, его не будет.
     markers: [APK_QR_MARKER, WEB_QR_MARKER],
+  },
+  {
+    name: 'velikiy-post',
+    apply: velikiyPost,
+    markers: ['"id":"velikiy-post"', '"vp-kanon"', 'VP_CALENDAR='],
+  },
+  {
+    name: 'chti-fixes',
+    apply: chtiFixes,
+    markers: [
+      '/*NAV82_CHTI_FIXES*/',
+      '/*NAV82_CHTI_NOSWIPE*/',
+      '__bgSetSt',
+      'bogosluzheniya_rule_order_v2',
+    ],
   },
 ];

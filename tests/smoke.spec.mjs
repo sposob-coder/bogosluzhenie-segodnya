@@ -33,6 +33,15 @@ async function gotoService(page) {
   await expect(page.locator('.topbar-title')).toHaveText('Последование богослужения');
 }
 
+/** Свайп указателем: старт в (x,y), горизонтальное смещение dx. */
+async function swipe(page, x, y, dx) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 4; i++) await page.mouse.move(x + (dx * i) / 4, y);
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+}
+
 async function titleCenter(page) {
   return page.evaluate(() => {
     const el = document.querySelector('.topbar-title');
@@ -292,4 +301,96 @@ test('в APK «Обновить» открывает APK, а не окно чт�
   await banner.getByText('Обновить', { exact: true }).click();
   expect(await page.evaluate(() => window.__openedUrls)).toEqual([['https://example.com/app.apk', '_system']]);
   await expect(page.locator('.modal-backdrop')).toHaveCount(0);
+});
+
+test('раздел «Великий пост»: календарь, канон и пояснения открываются', async ({ page }) => {
+  await gotoChita(page);
+
+  await page.locator('[data-rule-id="velikiy-post"]').click();
+  const panel = page.locator('.folder-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-rule-id="vp-calendar"]')).toBeVisible();
+  await expect(panel.locator('[data-rule-id="vp-kanon"]')).toBeVisible();
+  await expect(panel.locator('[data-rule-id="vp-efrem"]')).toBeVisible();
+  await expect(panel.locator('[data-rule-id="vp-liturgii"]')).toBeVisible();
+  // лишние иконки убраны
+  await expect(panel.locator('[data-rule-id="vp-thanks"]')).toHaveCount(0);
+  await expect(panel.locator('[data-rule-id="vp-communion"]')).toHaveCount(0);
+
+  await panel.locator('[data-rule-id="vp-calendar"]').click();
+  const cal = page.locator('.content-panel');
+  await expect(cal).toContainText('календарь 2027–2030');
+  await expect(cal.locator('details.lent-year')).toHaveCount(4);
+  await expect(cal).toContainText('Страстная седмица');
+  await expect(cal).toContainText('2030');
+  // годы свёрнуты и раскрываются по клику
+  for (const y of await cal.locator('details.lent-year').all()) {
+    await expect(y).not.toHaveAttribute('open', '');
+  }
+  const first = cal.locator('details.lent-year').first();
+  await first.locator('summary').click();
+  await expect(first).toHaveAttribute('open', '');
+
+  // закрытие окна календаря возвращает в папку «Великий пост»
+  await cal.locator('.popup-close').click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-rule-id="vp-kanon"]')).toBeVisible();
+
+  // вложенная папка: закрытие возвращает в «Великий пост»
+  await panel.locator('[data-rule-id="vp-kanon"]').click();
+  const kanon = page.locator('.folder-panel');
+  await expect(kanon).toBeVisible();
+  await expect(kanon.locator('[data-rule-id="vp-k1"]')).toBeVisible();
+  await expect(kanon.locator('[data-rule-id="vp-kfull"]')).toHaveCount(0);
+  await kanon.locator('.popup-close').click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-rule-id="vp-kanon"]')).toBeVisible();
+  await panel.locator('.popup-close').click();
+  await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
+
+test('«Чти»: порядок иконок, свайпы и возврат в группу', async ({ page }) => {
+  await gotoChita(page);
+
+  // порядок иконок: новые сверху, старые снизу
+  const order = await page.evaluate(() =>
+    [...document.querySelectorAll('.rule-desk-grid [data-rule-id]')].map((e) => e.dataset.ruleId),
+  );
+  expect(order[0]).toBe('velikiy-post');
+  expect(order[order.length - 3]).toBe('settings');
+  expect(order[order.length - 2]).toBe('pomian');
+  expect(order[order.length - 1]).toBe('prayer');
+
+  // свайп со страницы «Чти» ведёт на «Календарь»
+  await swipe(page, 900, 120, -160);
+  await expect(page.locator('.topbar-title')).toHaveText('Календарь');
+
+  await gotoChita(page);
+
+  // свайп с раскрытой группой не переносит на «Календарь» и не закрывает её
+  await page.locator('[data-rule-id="velikiy-post"]').click();
+  await swipe(page, 900, 120, -160);
+  await expect(page.locator('.folder-panel')).toBeVisible();
+  await expect(page.locator('.topbar-title')).toHaveText('Чти');
+
+  // открытый текст не закрывается свайпом, закрывается только крестом
+  await page.locator('.folder-panel [data-rule-id="vp-pokayaniya"]').click();
+  await expect(page.locator('.modal-panel').nth(1)).toBeVisible();
+  await swipe(page, 900, 120, -160);
+  await expect(page.locator('.modal-panel')).toHaveCount(2);
+  await page.locator('.modal-panel .popup-close').last().click();
+  await expect(page.locator('.folder-panel')).toBeVisible();
+  await expect(page.locator('.folder-panel [data-rule-id="vp-kanon"]')).toBeVisible();
+
+  // сетка иконок без горизонтального люфта
+  const overflow = await page.evaluate(() => {
+    const out = [];
+    for (const sel of ['.rule-desk', '.folder-body', '.modal-body']) {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (el.scrollWidth > el.clientWidth + 1) out.push(sel);
+      });
+    }
+    return out;
+  });
+  expect(overflow).toEqual([]);
 });

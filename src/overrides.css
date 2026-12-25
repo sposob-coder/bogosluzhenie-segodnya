@@ -85,3 +85,35 @@
 .refrain{font-weight:600;color:var(--accent)}
 .kanon-preface h3,.kanon-preface h4{font-family:Georgia,serif;color:var(--accent);text-align:center;margin:18px 0 10px}
 .kanon-preface .translate{color:var(--muted);font-size:.95em}
+
+/* ===== Великий пост: календарь поста и пояснения ===== */
+.lent-cal{font-size:1em}
+.lent-year{margin:0 0 18px}
+.lent-year h3{font-family:Georgia,serif;color:var(--accent);text-align:center;margin:14px 0 6px}
+.lent-year h4{font-family:Georgia,serif;color:var(--accent);margin:14px 0 6px;font-size:1.02em}
+.lent-row{display:flex;gap:10px;padding:5px 2px;border-bottom:1px dashed var(--border);line-height:1.4}
+.lent-date{flex:0 0 92px;font-weight:600;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lent-ev{flex:1;min-width:0}
+.lent-row.key{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:6px;padding:6px 8px;border-bottom:0}
+.bg-note{color:var(--muted);font-size:.92em;line-height:1.45;margin:8px 0}
+.vp-block{font-size:1em;line-height:1.5}
+.vp-block h4{font-family:Georgia,serif;color:var(--accent);margin:16px 0 6px;font-size:1.02em}
+.vp-block p{margin:0 0 10px}
+.vp-lead{color:var(--text)}
+.vp-prayer{font-family:Times New Roman,Times,Georgia,serif;font-style:italic;color:var(--accent);padding-left:12px;border-left:3px solid var(--border);margin:0 0 10px}
+.vp-block a{color:var(--accent)}
+
+/* ===== Календарь поста: сворачивание по годам ===== */
+details.lent-year{margin:0 0 10px;padding:0}
+details.lent-year>summary{font-family:Georgia,serif;color:var(--accent);text-align:center;font-size:1.15em;padding:10px 6px;list-style:none}
+details.lent-year>summary::-webkit-details-marker{display:none}
+details.lent-year>summary::before{content:"▸";margin-right:8px}
+details.lent-year[open]>summary::before{content:"▾"}
+details.lent-year[open]{padding-bottom:6px}
+
+/* ===== «Чти»: без горизонтального люфта из-за длинных подписей ===== */
+.rule-desk,.folder-body,.modal-body{overflow-x:hidden}
+.rule-desk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rule-icon{min-width:0;max-width:100%}
+.rule-lbl{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.rule-folder-cell{min-width:0}
