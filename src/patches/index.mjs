@@ -20,6 +20,8 @@ import { apply as calendarIcon } from './calendar-icon.mjs';
 import { apply as troparyTop } from './tropary-top.mjs';
 import { apply as velikiyPost } from './velikiy-post.mjs';
 import { apply as chtiFixes } from './chti-fixes.mjs';
+import { apply as pascha } from './pascha.mjs';
+import { apply as oktoih } from './oktoih.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -154,7 +156,18 @@ export const patches = [
       '/*NAV82_CHTI_FIXES*/',
       '/*NAV82_CHTI_NOSWIPE*/',
       '__bgSetSt',
+      'rule-desk-bottom',
       'bogosluzheniya_rule_order_v2',
     ],
+  },
+  {
+    name: 'pascha',
+    apply: pascha,
+    markers: ['"id":"pascha"', '"pa-calendar"', 'PA_CALENDAR=', 'b==="pascha"?u(b):'],
+  },
+  {
+    name: 'oktoih',
+    apply: oktoih,
+    markers: ['"id":"oktoih"', '"ok-g1"', '"ok-g8"', 'b==="oktoih"?u(b):'],
   },
 ];

@@ -1,10 +1,11 @@
 /**
  * Патч правок страницы «Чти» (задача от 25.12.2026).
  *
- * 1. Порядок иконок: сетка прижата к низу экрана, новые разделы появляются
- *    сверху. Порядок строк: Великий пост / От Пасхи до Пятидесятницы / Октоих
- *    → Тропарь дня / Священное писание / Последование богослужения
- *    → Настройки / Помянник / Молитвенное правило.
+ * 1. Правило «Чти» (см. PROJECT_RULES.md): нижний ряд прижат к нижнему краю
+ *    экрана телефона (удобно нажимать большим пальцем) и ЗАКРЕПЛЁН за тремя
+ *    значками в порядке: Настройки → Помянник → Молитвенное правило.
+ *    Все остальные (в том числе новые) значки размещаются в сетке выше
+ *    нижнего ряда и не могут его сдвинуть или изменить.
  *    Ключ localStorage переименован, чтобы старый сохранённый порядок не
  *    перебивал новую раскладку.
  * 2. Свайпы: со страницы «Чти» свайп на «Календарь» остаётся, но не срабатывает
@@ -27,6 +28,17 @@ const ORDER_TO =
 
 const LS_KEY_FROM = 'bogosluzheniya_rule_order';
 const LS_KEY_TO = 'bogosluzheniya_rule_order_v2';
+
+// --- 1b. Закреплённый нижний ряд из трёх значков ---------------------------
+const DESK_RENDER_FROM =
+  'return o.jsxs(o.Fragment,{children:[o.jsxs("div",{className:"rule-desk",children:[o.jsxs("div",{className:"rule-desk-grid",children:[m.map(b=>o.jsx(BgRuleIcon,{item:b,dragging:k===b.id,onDown:w},b.id))]})]})';
+
+const DESK_RENDER_TO =
+  'const __bgBottom=["settings","pomian","prayer"],__bgRest=m.filter(b=>!__bgBottom.includes(b.id)),__bgFoot=__bgBottom.map(A=>m.find(b=>b.id===A)).filter(Boolean);' +
+  'return o.jsxs(o.Fragment,{children:[o.jsxs("div",{className:"rule-desk",children:[' +
+  'o.jsxs("div",{className:"rule-desk-grid rule-desk-rest",children:[__bgRest.map(b=>o.jsx(BgRuleIcon,{item:b,dragging:k===b.id,onDown:w},b.id))]}),' +
+  'o.jsxs("div",{className:"rule-desk-grid rule-desk-bottom",children:[__bgFoot.map(b=>o.jsx(BgRuleIcon,{item:b,onDown:(A,F,G)=>{G&&I(F)}},b.id))]})' +
+  ']})';
 
 // --- 2. Свайпы -------------------------------------------------------------
 const SWIPE_RESET_FROM = 'K=_>=window.innerWidth/2?"right":"left",V=!1}';
@@ -75,6 +87,9 @@ export function apply(js) {
   const lsCount = js.split(LS_KEY_FROM).length - 1;
   if (lsCount !== 2) throw new Error('[chti-fixes] ключ localStorage найден ' + lsCount + ' раз');
   js = js.split(LS_KEY_FROM).join(LS_KEY_TO);
+
+  // 1b. Нижний ряд из трёх значков, прижатый к низу экрана
+  js = replaceOnce(js, DESK_RENDER_FROM, DESK_RENDER_TO, 'рендер сетки «Чти»');
 
   // 2. Свайпы
   js = replaceOnce(js, SWIPE_RESET_FROM, SWIPE_RESET_TO, 'сброс свайпа');

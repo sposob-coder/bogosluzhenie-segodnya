@@ -101,7 +101,6 @@
 .vp-block p{margin:0 0 10px}
 .vp-lead{color:var(--text)}
 .vp-prayer{font-family:Times New Roman,Times,Georgia,serif;font-style:italic;color:var(--accent);padding-left:12px;border-left:3px solid var(--border);margin:0 0 10px}
-.vp-block a{color:var(--accent)}
 
 /* ===== Календарь поста: сворачивание по годам ===== */
 details.lent-year{margin:0 0 10px;padding:0}
@@ -117,3 +116,12 @@ details.lent-year[open]{padding-bottom:6px}
 .rule-icon{min-width:0;max-width:100%}
 .rule-lbl{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 .rule-folder-cell{min-width:0}
+
+/* ===== «Чти»: нижний ряд из трёх значков прижат к нижнему краю экрана =====
+ * Правило проекта (PROJECT_RULES.md): Настройки → Помянник → Молитвенное правило.
+ * Все остальные значки (включая добавляемые новые) живут в .rule-desk-rest
+ * и не влияют на состав нижнего ряда.
+ */
+.rule-desk>.rule-desk-grid{margin-top:0}
+.rule-desk>.rule-desk-rest{margin-top:auto}
+.rule-desk>.rule-desk-bottom{margin-top:0}

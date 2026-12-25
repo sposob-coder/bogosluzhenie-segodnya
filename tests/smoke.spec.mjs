@@ -317,6 +317,12 @@ test('раздел «Великий пост»: календарь, канон �
   await expect(panel.locator('[data-rule-id="vp-thanks"]')).toHaveCount(0);
   await expect(panel.locator('[data-rule-id="vp-communion"]')).toHaveCount(0);
 
+  // в пояснениях нет непрошеных текстовых ссылок вида подчёркнутого текста
+  await panel.locator('[data-rule-id="vp-liturgii"]').click();
+  await expect(page.locator('.content-panel a[href]')).toHaveCount(0);
+  await page.locator('.modal-panel .popup-close').last().click();
+  await expect(panel).toBeVisible();
+
   await panel.locator('[data-rule-id="vp-calendar"]').click();
   const cal = page.locator('.content-panel');
   await expect(cal).toContainText('календарь 2027–2030');
@@ -349,17 +355,33 @@ test('раздел «Великий пост»: календарь, канон �
   await expect(page.locator('.folder-panel')).toHaveCount(0);
 });
 
-test('«Чти»: порядок иконок, свайпы и возврат в группу', async ({ page }) => {
+test('«Чти»: нижний ряд из трёх значков у нижнего края, свайпы и возврат в группу', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await gotoChita(page);
 
-  // порядок иконок: новые сверху, старые снизу
-  const order = await page.evaluate(() =>
-    [...document.querySelectorAll('.rule-desk-grid [data-rule-id]')].map((e) => e.dataset.ruleId),
+  // правило проекта: нижний ряд закреплён за Настройки → Помянник → Молитвенное правило
+  const layout = await page.evaluate(() => {
+    const rects = (sel) =>
+      [...document.querySelectorAll(sel)].map((e) => ({
+        id: e.dataset.ruleId,
+        top: Math.round(e.getBoundingClientRect().top),
+        bottom: Math.round(e.getBoundingClientRect().bottom),
+      }));
+    return {
+      rest: rects('.rule-desk-rest [data-rule-id]'),
+      bottom: rects('.rule-desk-bottom [data-rule-id]'),
+      viewport: window.innerHeight,
+    };
+  });
+  expect(layout.bottom.map((x) => x.id)).toEqual(['settings', 'pomian', 'prayer']);
+  expect(layout.rest.length).toBeGreaterThan(0);
+  // нижний ряд лежит ниже всех остальных значков и прижат к нижнему краю экрана
+  expect(Math.min(...layout.bottom.map((x) => x.top))).toBeGreaterThan(
+    Math.max(...layout.rest.map((x) => x.bottom)),
   );
-  expect(order[0]).toBe('velikiy-post');
-  expect(order[order.length - 3]).toBe('settings');
-  expect(order[order.length - 2]).toBe('pomian');
-  expect(order[order.length - 1]).toBe('prayer');
+  expect(layout.viewport - Math.max(...layout.bottom.map((x) => x.bottom))).toBeLessThanOrEqual(40);
+
+  await page.setViewportSize({ width: 1200, height: 900 });
 
   // свайп со страницы «Чти» ведёт на «Календарь»
   await swipe(page, 900, 120, -160);
@@ -393,4 +415,74 @@ test('«Чти»: порядок иконок, свайпы и возврат в
     return out;
   });
   expect(overflow).toEqual([]);
+});
+
+test('раздел «От Пасхи до Пятидесятницы»: календарь, тропарь и пояснения без ссылок', async ({ page }) => {
+  await gotoChita(page);
+
+  await page.locator('[data-rule-id="pascha"]').click();
+  const panel = page.locator('.folder-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-rule-id]')).toHaveCount(8);
+  for (const id of ['pa-calendar', 'pa-tropar', 'pa-chasy', 'pa-kanon', 'pa-pesnopeniya', 'pa-pravilo', 'pa-znachenie', 'pa-zlatoust']) {
+    await expect(panel.locator(`[data-rule-id="${id}"]`)).toBeVisible();
+  }
+
+  // календарь 2027–2030 свёрнут по годам
+  await panel.locator('[data-rule-id="pa-calendar"]').click();
+  const cal = page.locator('.content-panel');
+  await expect(cal).toContainText('календарь 2027–2030');
+  await expect(cal.locator('details.lent-year')).toHaveCount(4);
+  await expect(cal).toContainText('Вознесение Господне');
+  await expect(cal).toContainText('Троицкая родительская суббота');
+  await expect(cal).toContainText('2030');
+  await expect(cal.locator('a[href]')).toHaveCount(0);
+  for (const y of await cal.locator('details.lent-year').all()) {
+    await expect(y).not.toHaveAttribute('open', '');
+  }
+  const first = cal.locator('details.lent-year').first();
+  await first.locator('summary').click();
+  await expect(first).toHaveAttribute('open', '');
+  await first.locator('summary').click();
+  await cal.locator('.popup-close').click();
+  await expect(panel).toBeVisible();
+
+  // офлайн-тропарь и пояснения: без подчёркнутых текстовых ссылок
+  for (const [id, text] of [
+    ['pa-tropar', 'Христо́с воскре́се из ме́ртвых'],
+    ['pa-pravilo', 'Часы Святой Пасхи'],
+    ['pa-znachenie', 'Преполовение Пятидесятницы'],
+  ]) {
+    await panel.locator(`[data-rule-id="${id}"]`).click();
+    const content = page.locator('.content-panel');
+    await expect(content).toContainText(text);
+    await expect(content.locator('a[href]')).toHaveCount(0);
+    await page.locator('.modal-panel .popup-close').last().click();
+    await expect(panel).toBeVisible();
+  }
+
+  await panel.locator('.popup-close').click();
+  await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
+
+test('раздел «Октоих»: восемь гласов открываются офлайн без ссылок', async ({ page }) => {
+  await gotoChita(page);
+
+  await page.locator('[data-rule-id="oktoih"]').click();
+  const panel = page.locator('.folder-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-rule-id]')).toHaveCount(8);
+
+  for (let n = 1; n <= 8; n++) {
+    await panel.locator(`[data-rule-id="ok-g${n}"]`).click();
+    const content = page.locator('.content-panel');
+    await expect(content).toContainText(`Тропарь воскресный, глас ${n}`);
+    await expect(content).toContainText(`Кондак воскресный, глас ${n}`);
+    await expect(content.locator('a[href]')).toHaveCount(0);
+    await page.locator('.modal-panel .popup-close').last().click();
+    await expect(panel).toBeVisible();
+  }
+
+  await panel.locator('.popup-close').click();
+  await expect(page.locator('.folder-panel')).toHaveCount(0);
 });
