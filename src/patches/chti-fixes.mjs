@@ -71,6 +71,12 @@ const STATE_TO =
 const ONDOWN_FROM = 'b.kind==="folder"?u(F):(u(null),I(F))';
 const ONDOWN_TO = 'b.kind==="folder"?u(F):I(F)';
 
+// --- 4. «Тропарь дня» свёрнут, как и остальные блоки -----------------------
+const TROPARY_FROM =
+  'b==="tropary"?r("Тропарь дня",BgOpenFirst((e&&e.troparyHtml)||"<p>Нет данных</p>"),null):';
+const TROPARY_TO =
+  'b==="tropary"?r("Тропарь дня",(e&&e.troparyHtml)||"<p>Нет данных</p>",null):';
+
 function replaceOnce(js, from, to, tag) {
   if (js.includes(to)) return js; // уже применено
   const i = js.indexOf(from);
@@ -100,6 +106,9 @@ export function apply(js) {
   // 3. Стек папок
   js = replaceOnce(js, STATE_FROM, STATE_TO, 'состояние BgRulePage');
   js = replaceOnce(js, ONDOWN_FROM, ONDOWN_TO, 'onDown действия');
+
+  // 4. «Тропарь дня» открывается свёрнутым
+  js = replaceOnce(js, TROPARY_FROM, TROPARY_TO, 'свёрнутый тропарь дня');
 
   // маркер
   js = replaceOnce(js, 'function BgRulePage({', MARKER + 'function BgRulePage({', 'маркер');

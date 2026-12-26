@@ -35,23 +35,23 @@ const OK_TIME_HTML =
   '<div class="lent-cal">' +
   '<p class="bg-note">Октоих поётся от Недели Фоминой (Антипасхи) до субботы перед Неделей о мытаре и фарисее, когда начинается пение Триоди постной.</p>' +
   '<details class="lent-year"><summary>2027</summary>' +
-  '<div class="lent-row key"><span class="lent-date">09.05 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
-  '<div class="lent-row"><span class="lent-date">05.02 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<div class="lent-row key"><span class="lent-date">09.05.2027 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">05.02.2028 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
   '<p class="bg-note">Период: от Пасхи 2027 г. (Неделя Фомина) до приготовления к Великому посту 2028 г.</p>' +
   '</details>' +
   '<details class="lent-year"><summary>2028</summary>' +
-  '<div class="lent-row key"><span class="lent-date">23.04 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
-  '<div class="lent-row"><span class="lent-date">27.01 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<div class="lent-row key"><span class="lent-date">23.04.2028 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">27.01.2029 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
   '<p class="bg-note">Период: от Пасхи 2028 г. (Неделя Фомина) до приготовления к Великому посту 2029 г.</p>' +
   '</details>' +
   '<details class="lent-year"><summary>2029</summary>' +
-  '<div class="lent-row key"><span class="lent-date">15.04 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
-  '<div class="lent-row"><span class="lent-date">16.02 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<div class="lent-row key"><span class="lent-date">15.04.2029 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">16.02.2030 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
   '<p class="bg-note">Период: от Пасхи 2029 г. (Неделя Фомина) до приготовления к Великому посту 2030 г.</p>' +
   '</details>' +
   '<details class="lent-year"><summary>2030</summary>' +
-  '<div class="lent-row key"><span class="lent-date">05.05 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
-  '<div class="lent-row"><span class="lent-date">08.02 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<div class="lent-row key"><span class="lent-date">05.05.2030 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">08.02.2031 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
   '<p class="bg-note">Период: от Пасхи 2030 г. (Неделя Фомина) до приготовления к Великому посту 2031 г.</p>' +
   '</details>' +
   '</div>';
@@ -70,6 +70,22 @@ const OK_AM = Object.fromEntries(
   OK_IDS.map((id, i) => [id, '/molitvoslov/tropari-i-kondaki-voskresnye-vosmi-glasov.html#n' + (i + 1)])
 );
 const OK_TITLES = OK_IDS.map((id, i) => [id, 'Октоих · ' + (i + 1) + '-й глас (тропарь и кондак воскресный)']);
+
+/** Три напева осмогласия на каждый глас (тропарный, стихирный, на Господи воззвах). */
+const OK_CHANTS = [
+  ['tropar', 'Тропарный напев'],
+  ['stihir', 'Стихирный напев'],
+  ['vozvah', 'На Господи воззвах'],
+];
+const OK_AUDIO = Object.fromEntries(
+  OK_IDS.map((id) => [
+    id,
+    OK_CHANTS.map(([kind, caption]) => ({
+      src: '/assets/audio/' + id + '-' + kind + '.mp3',
+      caption,
+    })),
+  ])
+);
 
 function findArray(js, marker) {
   const i = js.indexOf(marker);
@@ -125,8 +141,22 @@ export function apply(js) {
   const localEntries = OK_IDS.map((id) => JSON.stringify(OK_AM[id]) + ':' + JSON.stringify(OK_GLASY[id])).join(',');
   js = replaceOnce(js, 'BgPrayersLocal={', 'BgPrayersLocal={' + localEntries + ',', 'BgPrayersLocal');
 
-  // 2b. Константа календаря «Время пения Октоиха» (как календарь поста)
-  js = replaceOnce(js, 'function BgRuleIcon({', 'const OK_TIME_HTML=' + JSON.stringify(OK_TIME_HTML) + ';function BgRuleIcon({', 'OK_TIME_HTML const');
+  // 2b. Константы календаря «Время пения Октоиха» и аудио трёх напевов
+  js = replaceOnce(
+    js,
+    'function BgRuleIcon({',
+    'const OK_TIME_HTML=' + JSON.stringify(OK_TIME_HTML) +
+      ';const BgOkAudio=' + JSON.stringify(OK_AUDIO) + ';function BgRuleIcon({',
+    'OK_TIME_HTML const'
+  );
+
+  // 2c. Показывать три аудионапева в окне гласа (над текстом тропаря и кондака)
+  js = replaceOnce(
+    js,
+    'BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
+    'BgOkAudio[e]?o.jsx("div",{className:"rule-audio ok-audio",children:BgOkAudio[e].map(t=>o.jsxs("div",{className:"ok-audio-track",children:[o.jsx("p",{className:"ok-audio-title",children:t.caption}),o.jsx("audio",{src:t.src,controls:!0,preload:"metadata",playsInline:!0})]}))}):BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
+    'oktoih audio player'
+  );
 
   // 3. Открытие папки, календаря и ветки молитв в обработчике кликов BgRulePage
   js = replaceOnce(js, 'b==="pascha"?u(b):', 'b==="pascha"?u(b):b==="oktoih"?u(b):', 'folder branch');

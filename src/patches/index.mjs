@@ -158,6 +158,7 @@ export const patches = [
       '__bgSetSt',
       'rule-desk-bottom',
       'bogosluzheniya_rule_order_v2',
+      'b==="tropary"?r("Тропарь дня",(e&&e.troparyHtml)',
     ],
   },
   {
@@ -168,6 +169,6 @@ export const patches = [
   {
     name: 'oktoih',
     apply: oktoih,
-    markers: ['"id":"oktoih"', '"ok-g1"', '"ok-g8"', 'b==="oktoih"?u(b):'],
+    markers: ['"id":"oktoih"', '"ok-g1"', '"ok-g8"', 'b==="oktoih"?u(b):', 'const BgOkAudio=', 'ok-g1-tropar.mp3'],
   },
 ];

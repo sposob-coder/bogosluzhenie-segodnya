@@ -480,15 +480,36 @@ test('раздел «Октоих»: время пения и восемь гл�
   await expect(timePanel).toContainText('Время пения Октоиха');
   await expect(timePanel).toContainText('Неделя Фомина');
   await expect(timePanel.locator('details.lent-year')).toHaveCount(4);
+  await expect(timePanel.locator('details.lent-year[open]')).toHaveCount(0);
+  // год окончания — следующий за годом Пасхи
+  await expect(timePanel.locator('.lent-date')).toHaveText([
+    '09.05.2027 вс', '05.02.2028 сб',
+    '23.04.2028 вс', '27.01.2029 сб',
+    '15.04.2029 вс', '16.02.2030 сб',
+    '05.05.2030 вс', '08.02.2031 сб',
+  ]);
   await expect(timePanel.locator('a[href]')).toHaveCount(0);
   await page.locator('.modal-panel .popup-close').last().click();
   await expect(panel).toBeVisible();
 
+  const chants = [
+    ['tropar', 'Тропарный напев'],
+    ['stihir', 'Стихирный напев'],
+    ['vozvah', 'На Господи воззвах'],
+  ];
   for (let n = 1; n <= 8; n++) {
     await panel.locator(`[data-rule-id="ok-g${n}"]`).click();
     const content = page.locator('.content-panel');
     await expect(content).toContainText(`Тропарь воскресный, глас ${n}`);
     await expect(content).toContainText(`Кондак воскресный, глас ${n}`);
+    await expect(content.locator('.ok-audio-title')).toHaveText(chants.map(([, c]) => c));
+    await expect(content.locator('audio')).toHaveCount(3);
+    for (const [kind] of chants) {
+      const src = `/assets/audio/ok-g${n}-${kind}.mp3`;
+      await expect(content.locator(`audio[src="${src}"]`)).toHaveCount(1);
+      const res = await page.request.get(src);
+      expect(res.status(), src).toBe(200);
+    }
     await expect(content.locator('a[href]')).toHaveCount(0);
     await page.locator('.modal-panel .popup-close').last().click();
     await expect(panel).toBeVisible();
@@ -496,4 +517,39 @@ test('раздел «Октоих»: время пения и восемь гл�
 
   await panel.locator('.popup-close').click();
   await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
+
+test('«Тропарь дня» открывается свёрнутым, как остальные блоки', async ({ page }) => {
+  await gotoChita(page);
+  await page.locator('[data-rule-id="tropary"]').click();
+  const content = page.locator('.content-panel');
+  await expect(content).toContainText('Тропари и кондаки дня');
+  await expect(content.locator('details')).not.toHaveCount(0);
+  await expect(content.locator('details[open]')).toHaveCount(0);
+});
+
+test('подписи значков не рвут длинные слова посередине на узком экране', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await gotoChita(page);
+
+  const check = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.rule-lbl')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent)
+    );
+
+  expect(await check()).toEqual([]);
+  const style = await page.locator('.rule-lbl').first().evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { fontSize: cs.fontSize, wordBreak: cs.wordBreak, overflowWrap: cs.overflowWrap };
+  });
+  expect(style.fontSize).toBe('11px');
+  expect(style.wordBreak).toBe('normal');
+  expect(style.overflowWrap).toBe('normal');
+
+  for (const folder of ['svc-group', 'prayer', 'velikiy-post', 'pascha', 'oktoih']) {
+    await page.locator(`[data-rule-id="${folder}"]`).click();
+    await expect(page.locator('.folder-panel')).toBeVisible();
+    expect(await check(), folder).toEqual([]);
+    await page.locator('.folder-panel .popup-close').first().click();
+  }
 });
