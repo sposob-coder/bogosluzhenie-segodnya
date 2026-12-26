@@ -24,12 +24,47 @@ function glasIcon(n) {
 }
 
 const OK_IDS = Array.from({ length: 8 }, (_, i) => 'ok-g' + (i + 1));
-const OK_ITEMS = OK_IDS.map((id, i) => ({
-  id,
-  kind: 'action',
-  ic: glasIcon(i + 1),
-  lbl: (i + 1) + '-й глас'
-}));
+const OK_TIME_ID = 'ok-time';
+const OK_TIME_ICON =
+  '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">' +
+  '<rect x="6" y="8" width="20" height="18" rx="2" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.6"/>' +
+  '<path d="M6 13h20" stroke="#c9a227" stroke-width="1.6"/>' +
+  '<path d="M11 6.4v4M21 6.4v4" stroke="#c47b2a" stroke-width="1.8" stroke-linecap="round"/>' +
+  '<path d="M16 16v7M13.5 19h5" stroke="#5a6aa8" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const OK_TIME_HTML =
+  '<div class="lent-cal">' +
+  '<p class="bg-note">Октоих поётся от Недели Фоминой (Антипасхи) до субботы перед Неделей о мытаре и фарисее, когда начинается пение Триоди постной.</p>' +
+  '<details class="lent-year"><summary>2027</summary>' +
+  '<div class="lent-row key"><span class="lent-date">09.05 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">05.02 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<p class="bg-note">Период: от Пасхи 2027 г. (Неделя Фомина) до приготовления к Великому посту 2028 г.</p>' +
+  '</details>' +
+  '<details class="lent-year"><summary>2028</summary>' +
+  '<div class="lent-row key"><span class="lent-date">23.04 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">27.01 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<p class="bg-note">Период: от Пасхи 2028 г. (Неделя Фомина) до приготовления к Великому посту 2029 г.</p>' +
+  '</details>' +
+  '<details class="lent-year"><summary>2029</summary>' +
+  '<div class="lent-row key"><span class="lent-date">15.04 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">16.02 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<p class="bg-note">Период: от Пасхи 2029 г. (Неделя Фомина) до приготовления к Великому посту 2030 г.</p>' +
+  '</details>' +
+  '<details class="lent-year"><summary>2030</summary>' +
+  '<div class="lent-row key"><span class="lent-date">05.05 вс</span><span class="lent-ev">Неделя Фомина (Антипасха). Начало пения Октоиха</span></div>' +
+  '<div class="lent-row"><span class="lent-date">08.02 сб</span><span class="lent-ev">Суббота перед Неделей о мытаре и фарисее. Окончание пения Октоиха</span></div>' +
+  '<p class="bg-note">Период: от Пасхи 2030 г. (Неделя Фомина) до приготовления к Великому посту 2031 г.</p>' +
+  '</details>' +
+  '</div>';
+
+const OK_ITEMS = [
+  { id: OK_TIME_ID, kind: 'action', ic: OK_TIME_ICON, lbl: 'Время пения Октоиха' },
+  ...OK_IDS.map((id, i) => ({
+    id,
+    kind: 'action',
+    ic: glasIcon(i + 1),
+    lbl: (i + 1) + '-й глас'
+  }))
+];
 
 const OK_AM = Object.fromEntries(
   OK_IDS.map((id, i) => [id, '/molitvoslov/tropari-i-kondaki-voskresnye-vosmi-glasov.html#n' + (i + 1)])
@@ -90,8 +125,17 @@ export function apply(js) {
   const localEntries = OK_IDS.map((id) => JSON.stringify(OK_AM[id]) + ':' + JSON.stringify(OK_GLASY[id])).join(',');
   js = replaceOnce(js, 'BgPrayersLocal={', 'BgPrayersLocal={' + localEntries + ',', 'BgPrayersLocal');
 
-  // 3. Открытие папки и ветки молитв в обработчике кликов BgRulePage
+  // 2b. Константа календаря «Время пения Октоиха» (как календарь поста)
+  js = replaceOnce(js, 'function BgRuleIcon({', 'const OK_TIME_HTML=' + JSON.stringify(OK_TIME_HTML) + ';function BgRuleIcon({', 'OK_TIME_HTML const');
+
+  // 3. Открытие папки, календаря и ветки молитв в обработчике кликов BgRulePage
   js = replaceOnce(js, 'b==="pascha"?u(b):', 'b==="pascha"?u(b):b==="oktoih"?u(b):', 'folder branch');
+  js = replaceOnce(
+    js,
+    'b==="pa-calendar"?r("От Пасхи до Пятидесятницы · календарь 2027–2030",PA_CALENDAR,null):',
+    'b==="pa-calendar"?r("От Пасхи до Пятидесятницы · календарь 2027–2030",PA_CALENDAR,null):b==="ok-time"?r("Время пения Октоиха",OK_TIME_HTML,null):',
+    'ok time branch'
+  );
   js = replaceOnce(
     js,
     'b==="pa-zlatoust"?v(b):null}',

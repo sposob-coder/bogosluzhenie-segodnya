@@ -396,7 +396,7 @@ test('«Чти»: нижний ряд из трёх значков у нижне
   await expect(page.locator('.topbar-title')).toHaveText('Чти');
 
   // открытый текст не закрывается свайпом, закрывается только крестом
-  await page.locator('.folder-panel [data-rule-id="vp-pokayaniya"]').click();
+  await page.locator('.folder-panel [data-rule-id="vp-efrem"]').click();
   await expect(page.locator('.modal-panel').nth(1)).toBeVisible();
   await swipe(page, 900, 120, -160);
   await expect(page.locator('.modal-panel')).toHaveCount(2);
@@ -465,13 +465,24 @@ test('раздел «От Пасхи до Пятидесятницы»: кале
   await expect(page.locator('.folder-panel')).toHaveCount(0);
 });
 
-test('раздел «Октоих»: восемь гласов открываются офлайн без ссылок', async ({ page }) => {
+test('раздел «Октоих»: время пения и восемь гласов открываются офлайн без ссылок', async ({ page }) => {
   await gotoChita(page);
 
   await page.locator('[data-rule-id="oktoih"]').click();
   const panel = page.locator('.folder-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-rule-id]')).toHaveCount(8);
+  await expect(panel.locator('[data-rule-id]')).toHaveCount(9);
+  await expect(panel.locator('[data-rule-id="ok-time"]')).toBeVisible();
+
+  // «Время пения Октоиха» — как календарь (офлайн, без ссылок)
+  await panel.locator('[data-rule-id="ok-time"]').click();
+  const timePanel = page.locator('.content-panel');
+  await expect(timePanel).toContainText('Время пения Октоиха');
+  await expect(timePanel).toContainText('Неделя Фомина');
+  await expect(timePanel.locator('details.lent-year')).toHaveCount(4);
+  await expect(timePanel.locator('a[href]')).toHaveCount(0);
+  await page.locator('.modal-panel .popup-close').last().click();
+  await expect(panel).toBeVisible();
 
   for (let n = 1; n <= 8; n++) {
     await panel.locator(`[data-rule-id="ok-g${n}"]`).click();
