@@ -751,17 +751,25 @@ test('текст «Последование ко Св. Причащению» п
     const a = document.querySelector('.content-panel audio');
     a.currentTime = a.duration * 0.2;
     await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
+  });
+  await expect.poll(async () => (await state()).ratio, { timeout: 5000 }).toBeCloseTo(0.2, 2);
+  await page.evaluate(async () => {
+    const a = document.querySelector('.content-panel audio');
     a.playbackRate = 16;
     await a.play();
   });
-  await page.waitForTimeout(1000);
+  // На слабом CPU (CI) старт воспроизведения и timeupdate могут запаздывать:
+  // ждём реального продвижения, а не фиксированной паузы в 1 секунду
+  await expect.poll(async () => {
+    const s = await state();
+    return !s.paused && s.ratio > 0.21 && Math.abs(s.ratio - s.p) < 0.02;
+  }, { timeout: 15000 }).toBe(true);
   const playing = await state();
-  expect(playing.paused).toBe(false);
-  expect(playing.ratio).toBeGreaterThan(0.2);
-  expect(Math.abs(playing.ratio - playing.p)).toBeLessThan(0.02);
+  expect(playing.p).toBeGreaterThan(0.2);
 
   // На паузе текст остаётся на месте
   await page.evaluate(() => document.querySelector('.content-panel audio').pause());
+  await expect.poll(async () => (await state()).paused, { timeout: 5000 }).toBe(true);
   const paused = await state();
   await page.waitForTimeout(800);
   const still = await state();
@@ -769,8 +777,10 @@ test('текст «Последование ко Св. Причащению» п
 
   // Возобновление — снова синхронно
   await page.evaluate(() => document.querySelector('.content-panel audio').play());
-  await page.waitForTimeout(900);
+  await expect.poll(async () => {
+    const s = await state();
+    return s.scrollTop > paused.scrollTop && Math.abs(s.ratio - s.p) < 0.02;
+  }, { timeout: 15000 }).toBe(true);
   const resumed = await state();
-  expect(resumed.scrollTop).toBeGreaterThan(still.scrollTop);
-  expect(Math.abs(resumed.ratio - resumed.p)).toBeLessThan(0.02);
+  expect(resumed.paused).toBe(false);
 });

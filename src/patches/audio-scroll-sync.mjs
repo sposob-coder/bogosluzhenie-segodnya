@@ -27,9 +27,21 @@ const HELPER = `${MARKER}
         if(max<=0)return;
         const p=Math.max(0,Math.min(1,audio.currentTime/d));
         const top=p*max;
-        if(Math.abs(body.scrollTop-top)>1)body.scrollTop=top;
+        if(Math.abs(body.scrollTop-top)>1){
+          // CSS задаёт scroll-behavior:smooth!important — при синхронизации
+          // плавная анимация отстаёт от аудио (особенно при перемотке и 16x).
+          try{body.scrollTo({top,behavior:"instant"})}catch(e){body.scrollTop=top}
+        }
       };
       for(const ev of ["loadedmetadata","durationchange","timeupdate","play","playing","pause","seeking","seeked","ratechange","ended"])audio.addEventListener(ev,sync);
+      // timeupdate приходит не чаще ~4 раз в секунду и на слабом CPU может
+      // запаздывать; пока аудио играет, синхронизируем по кадрам.
+      const tick=()=>{
+        if(!audio.paused&&!audio.ended)sync();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      try{new ResizeObserver(sync).observe(body)}catch(e){}
       sync();
     }
   }
