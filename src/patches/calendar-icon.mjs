@@ -7,11 +7,38 @@
  *    (словарь calendar-icons-data.mjs: по одному образу на икону, первый в
  *    каталоге). Если в словаре названия нет — пробуем API ru.wikipedia.org.
  * 2) над строкой «Глас N, …» показываем значок этого гласа (1–8) из «Октоиха».
+ *    По клику значок раскрывает прямо на странице содержимое гласа: сначала
+ *    три аудионапева (тропарный, стихирный, на Господи воззвах), затем тексты
+ *    тропаря, стихиры и кондака — как в окне гласа в разделе «Октоих».
  * Идемпотентен.
  */
 
 import { ICONS } from './calendar-icons-data.mjs';
 import { glasIcon } from './oktoih.mjs';
+import { OK_GLASY } from './oktoih-data.mjs';
+import { OK_STIHIRY } from './oktoih-stihiry-data.mjs';
+
+/** Содержимое восьми гласов для встроенной карточки на главной странице.
+ *  Порядок: три аудио, потом тексты (тропарь, стихира, кондак). */
+const BG_GLAS_DATA = Array.from({ length: 9 }, (_, n) => {
+  if (!n) return null;
+  const id = 'ok-g' + n;
+  const raw = OK_GLASY[id] || '';
+  const kIdx = raw.indexOf('<h4>Кондак');
+  return {
+    n,
+    audios: [
+      ['Тропарный напев', `/assets/audio/${id}-tropar.mp3`],
+      ['Стихирный напев', `/assets/audio/${id}-stihir.mp3`],
+      ['На Господи воззвах', `/assets/audio/${id}-vozvah.mp3`],
+    ],
+    tropar: (kIdx >= 0 ? raw.slice(0, kIdx) : raw).trim(),
+    stihira:
+      '<div class="ok-stihira"><p class="ok-stihira-title">Стихира воскресная, глас ' + n + '</p>' +
+      '<p class="ok-stihira-text">' + OK_STIHIRY[n - 1] + '</p></div>',
+    kondak: kIdx >= 0 ? raw.slice(kIdx).trim() : '',
+  };
+});
 
 const MARKER = '/*NAV82_CALENDAR_ICON*/';
 const EM_START = 'function Em({';
@@ -86,6 +113,17 @@ function BgFeastFixCase(root){
   }
 }
 const BgGlasIcons=${JSON.stringify(Array.from({length:9},(_,i)=>i?glasIcon(i):''))};
+const BgGlasData=${JSON.stringify(BG_GLAS_DATA)};
+function BgGlasCardHtml(n){
+  const d=BgGlasData[n];
+  if(!d)return"";
+  const audio='<div class="rule-audio ok-audio bg-glas-audio">'+d.audios.map(t=>
+    '<div class="ok-audio-track"><p class="ok-audio-title">'+t[0]+'</p>'+
+    '<audio src="'+t[1]+'" controls preload="metadata" playsinline></audio></div>').join("")+'</div>';
+  return '<div class="bg-glas-card"><div class="bg-glas-head"><strong>Октоих · '+n+'-й глас</strong>'+
+    '<button type="button" class="bg-glas-close" aria-label="Свернуть глас">Свернуть</button></div>'+
+    audio+'<div class="bg-glas-texts worship-content">'+d.tropar+d.stihira+d.kondak+'</div></div>';
+}
 function BgGlasDecorate(root){
   const ps=root.querySelectorAll("p");
   for(const p of ps){
@@ -98,7 +136,34 @@ function BgGlasDecorate(root){
     const box=document.createElement("div");
     box.className="bg-glas-icon";
     box.innerHTML=BgGlasIcons[n];
+    box.setAttribute("role","button");
+    box.setAttribute("tabindex","0");
+    box.setAttribute("aria-expanded","false");
+    box.setAttribute("aria-label","Открыть содержимое гласа "+n);
+    box.title="Показать глас "+n+" (аудио и тексты)";
+    const panel=document.createElement("div");
+    panel.className="bg-glas-inline";
+    panel.hidden=true;
     p.insertAdjacentElement("beforebegin",box);
+    p.insertAdjacentElement("afterend",panel);
+    const toggle=e=>{
+      if(e){e.preventDefault();e.stopPropagation()}
+      const open=panel.hidden;
+      if(open&&!panel.dataset.bgGlasReady){
+        panel.innerHTML=BgGlasCardHtml(n);
+        panel.dataset.bgGlasReady="1";
+      }
+      panel.hidden=!open;
+      box.setAttribute("aria-expanded",open?"true":"false");
+      if(!open){
+        for(const a of panel.querySelectorAll("audio")){try{a.pause()}catch(err){}}
+      }
+    };
+    box.onclick=toggle;
+    box.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){toggle(e)}};
+    panel.addEventListener("click",function(e){
+      if(e.target.closest(".bg-glas-close")){toggle(e)}
+    });
   }
 }
 function BgFeastDecorate(){

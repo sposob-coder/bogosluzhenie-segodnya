@@ -132,7 +132,7 @@ export const patches = [
   {
     name: 'calendar-icon',
     apply: calendarIcon,
-    markers: ['/*NAV82_CALENDAR_ICON*/', 'BgFeastIcon(name)', 'BgGlasDecorate(root)'],
+    markers: ['/*NAV82_CALENDAR_ICON*/', 'BgFeastIcon(name)', 'BgGlasDecorate(root)', 'BgGlasCardHtml'],
   },
   {
     name: 'tropary-top',

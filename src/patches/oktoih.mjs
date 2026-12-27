@@ -73,7 +73,7 @@ const OK_AM = Object.fromEntries(
 const OK_TITLES = OK_IDS.map((id, i) => [id, 'Октоих · ' + (i + 1) + '-й глас (стихира, тропарь и кондак воскресные)']);
 
 /** Три напева осмогласия на каждый глас (тропарный, стихирный, на Господи воззвах).
- *  Под «Стихирным напевом» показывается текст соответствующей стихиры воскресной. */
+ *  После всех трёх аудио показывается текст соответствующей стихиры воскресной. */
 const OK_CHANTS = [
   ['tropar', 'Тропарный напев'],
   ['stihir', 'Стихирный напев'],
@@ -153,12 +153,12 @@ export function apply(js) {
     'OK_TIME_HTML const'
   );
 
-  // 2c. Показывать три аудионапева в окне гласа (над текстом тропаря и кондака),
-  //     а под «Стихирным напевом» — текст соответствующей стихиры воскресной
+  // 2c. Показывать в окне гласа сначала три аудионапева, затем текст стихиры
+  //     воскресной, а ниже — текст тропаря и кондака
   js = replaceOnce(
     js,
     'BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
-    'BgOkAudio[e]?o.jsx("div",{className:"rule-audio ok-audio",children:BgOkAudio[e].map(t=>o.jsxs("div",{className:"ok-audio-track",children:[o.jsx("p",{className:"ok-audio-title",children:t.caption}),o.jsx("audio",{src:t.src,controls:!0,preload:"metadata",playsInline:!0}),t.text?o.jsxs("div",{className:"ok-stihira",children:[o.jsx("p",{className:"ok-stihira-title",children:t.title}),o.jsx("p",{className:"ok-stihira-text",children:t.text})]}):null]}))}):BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
+    'BgOkAudio[e]?o.jsxs("div",{className:"rule-audio ok-audio",children:[BgOkAudio[e].map(t=>o.jsxs("div",{className:"ok-audio-track",children:[o.jsx("p",{className:"ok-audio-title",children:t.caption}),o.jsx("audio",{src:t.src,controls:!0,preload:"metadata",playsInline:!0})]})),BgOkAudio[e].filter(t=>t.text).map(t=>o.jsxs("div",{className:"ok-stihira",children:[o.jsx("p",{className:"ok-stihira-title",children:t.title}),o.jsx("p",{className:"ok-stihira-text",children:t.text})]}))]}):BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
     'oktoih audio player'
   );
 

@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { OK_GLASY } from '../src/patches/oktoih-data.mjs';
+import { OK_STIHIRY } from '../src/patches/oktoih-stihiry-data.mjs';
 
 /** Перейти на экран «Чти» (сетка иконок). */
 async function gotoChita(page) {
@@ -551,8 +553,15 @@ test('раздел «Октоих»: время пения и восемь гл�
     await expect(content).toContainText(`Кондак воскресный, глас ${n}`);
     await expect(content.locator('.ok-audio-title')).toHaveText(chants.map(([, c]) => c));
     await expect(content.locator('audio')).toHaveCount(3);
-    await expect(content.locator('.ok-audio-track').nth(1).locator('.ok-stihira-title')).toHaveText(`Стихира воскресная, глас ${n}`);
-    await expect(content.locator('.ok-audio-track').nth(1).locator('.ok-stihira-text')).toContainText(stihiry[n - 1]);
+    // Сначала все три аудио, затем текст стихиры, ниже — тропарь и кондак
+    await expect(content.locator('.ok-stihira-title')).toHaveText(`Стихира воскресная, глас ${n}`);
+    await expect(content.locator('.ok-stihira-text')).toContainText(stihiry[n - 1]);
+    const audioFirst = await content.evaluate((el) => {
+      const audios = [...el.querySelectorAll('.ok-audio audio')];
+      const texts = el.querySelector('.ok-stihira');
+      return audios.length === 3 && audios.every((a) => a.compareDocumentPosition(texts) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(audioFirst).toBe(true);
     for (const [kind] of chants) {
       const src = `/assets/audio/ok-g${n}-${kind}.mp3`;
       await expect(content.locator(`audio[src="${src}"]`)).toHaveCount(1);
@@ -655,6 +664,56 @@ test('над строкой «Глас …» на главной страниц�
     ((document.querySelector('.splash-calendar-body .bg-glas-icon')?.nextElementSibling?.textContent) || '').replace(/\s+/g, ' ').trim()
   );
   expect(next).toBe(txt);
+});
+
+test('значок гласа на главной странице раскрывает 3 аудио и тексты этого гласа', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const body = page.locator('.splash-calendar-body');
+  await expect(body).toBeVisible({ timeout: 20000 });
+  const glasLine = body.locator('p', { hasText: /^Глас\s+[1-8]/ });
+  await expect(glasLine).toHaveCount(1);
+  const n = ((await glasLine.textContent()) || '').match(/^Глас\s+([1-8])/)?.[1];
+  expect(n).toBeTruthy();
+
+  const icon = body.locator('.bg-glas-icon');
+  const inline = body.locator('.bg-glas-inline');
+  await expect(inline).toBeHidden();
+  const heightBefore = await page.locator('.splash').evaluate((el) => el.getBoundingClientRect().height);
+
+  await icon.click();
+  await expect(inline).toBeVisible();
+  await expect(icon).toHaveAttribute('aria-expanded', 'true');
+  const heightAfter = await page.locator('.splash').evaluate((el) => el.getBoundingClientRect().height);
+  expect(heightAfter).toBeGreaterThan(heightBefore + 200);
+
+  const card = inline.locator('.bg-glas-card');
+  // Сначала все три аудионапева, затем тексты
+  const order = await card.evaluate((el) => [...el.children].map((c) => c.className));
+  expect(order).toEqual(['bg-glas-head', 'rule-audio ok-audio bg-glas-audio', 'bg-glas-texts worship-content']);
+  await expect(card.locator('.ok-audio-title')).toHaveText([
+    'Тропарный напев',
+    'Стихирный напев',
+    'На Господи воззвах',
+  ]);
+  const id = 'ok-g' + n;
+  for (const kind of ['tropar', 'stihir', 'vozvah']) {
+    await expect(card.locator(`audio[src="/assets/audio/${id}-${kind}.mp3"]`)).toHaveCount(1);
+  }
+  const texts = card.locator('.bg-glas-texts');
+  const troparText = OK_GLASY[id].split('<h4>Кондак')[0].match(/<p>([\s\S]*?)<\/p>/)?.[1];
+  await expect(texts.locator('h4').first()).toHaveText(`Тропарь воскресный, глас ${n}`);
+  await expect(texts.locator('p').first()).toHaveText(troparText);
+  await expect(texts.locator('.ok-stihira-title')).toHaveText(`Стихира воскресная, глас ${n}`);
+  await expect(texts.locator('.ok-stihira-text')).toHaveText(OK_STIHIRY[Number(n) - 1]);
+  await expect(texts).toContainText(`Кондак воскресный, глас ${n}`);
+  await expect(card.locator('a[href]')).toHaveCount(0);
+
+  await card.locator('.bg-glas-close').click();
+  await expect(inline).toBeHidden();
+  await expect(icon).toHaveAttribute('aria-expanded', 'false');
+  await icon.click();
+  await expect(inline).toBeVisible();
 });
 
 test('текст «Последование ко Св. Причащению» прокручивается синхронно с аудио', async ({ page }) => {
