@@ -346,10 +346,16 @@ input[type=date]::-webkit-datetime-edit-day-field,input[type=date]::-webkit-date
   border:0;border-radius:50%;
   background:#c0392b14;color:#c0392b;
   margin:10px auto 0;cursor:pointer;pointer-events:auto;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 .modal-fab-close:hover,.win-foot-plain .win-close-x:hover{background:#c0392b26}
 .modal-fab-close:active,.win-foot-plain .win-close-x:active{transform:scale(.96)}
-.modal-fab-close svg,.win-foot-plain .win-close-x svg{width:28px;height:28px}
+/* Центрирование кнопки в полноэкранном окне сделано через translateX(-50%):
+ * при :active нельзя терять этот сдвиг, иначе круг уезжает из-под пальца
+ * и быстрый тап попадает в .modal-body вместо кнопки. */
+.modal-panel>.win-foot-plain .win-close-x{transform:translateX(-50%)}
+.modal-panel>.win-foot-plain .win-close-x:active{transform:translateX(-50%) scale(.96)}
+.modal-fab-close svg,.win-foot-plain .win-close-x svg{width:28px;height:28px;pointer-events:none}
 .modal-fab-close svg path,.win-foot-plain .win-close-x svg path{stroke:#c0392b}
 .toc-popup .modal-fab-close,.menu-drawer .modal-fab-close,.folder-panel .modal-fab-close{
   position:sticky;

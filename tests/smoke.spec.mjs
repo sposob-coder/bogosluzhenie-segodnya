@@ -417,21 +417,25 @@ test('«Чти»: нижний ряд из трёх значков у нижне
   expect(overflow).toEqual([]);
 });
 
-test('раздел «От Пасхи до Пятидесятницы»: календарь, тропарь и пояснения без ссылок', async ({ page }) => {
+test('раздел «Пасхальный период»: календарь, тропарь и пояснения без ссылок', async ({ page }) => {
   await gotoChita(page);
 
+  await expect(page.locator('[data-rule-id="pascha"] .rule-lbl')).toHaveText('Пасхальный период');
   await page.locator('[data-rule-id="pascha"]').click();
   const panel = page.locator('.folder-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-rule-id]')).toHaveCount(8);
-  for (const id of ['pa-calendar', 'pa-tropar', 'pa-chasy', 'pa-kanon', 'pa-pesnopeniya', 'pa-pravilo', 'pa-znachenie', 'pa-zlatoust']) {
+  await expect(panel.locator('[data-rule-id]')).toHaveCount(7);
+  for (const id of ['pa-calendar', 'pa-tropar', 'pa-chasy', 'pa-kanon', 'pa-pesnopeniya', 'pa-pravilo', 'pa-znachenie']) {
     await expect(panel.locator(`[data-rule-id="${id}"]`)).toBeVisible();
   }
+  await expect(panel.locator('[data-rule-id="pa-calendar"] .rule-lbl')).toHaveText('Пасхальный период');
+  await expect(panel.locator('[data-rule-id="pa-zlatoust"]')).toHaveCount(0);
+  await expect(panel).not.toContainText('Огласительное слово');
 
   // календарь 2027–2030 свёрнут по годам
   await panel.locator('[data-rule-id="pa-calendar"]').click();
   const cal = page.locator('.content-panel');
-  await expect(cal).toContainText('календарь 2027–2030');
+  await expect(cal).toContainText('Пасхальный период · календарь 2027–2030');
   await expect(cal.locator('details.lent-year')).toHaveCount(4);
   await expect(cal).toContainText('Вознесение Господне');
   await expect(cal).toContainText('Троицкая родительская суббота');
@@ -458,6 +462,38 @@ test('раздел «От Пасхи до Пятидесятницы»: кале
     await expect(content).toContainText(text);
     await expect(content.locator('a[href]')).toHaveCount(0);
     await page.locator('.modal-panel .popup-close').last().click();
+    await expect(panel).toBeVisible();
+  }
+
+  await panel.locator('.popup-close').click();
+  await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
+
+test('часы, канон и песнопения Пасхи: только полный текст без ссылок и переводов', async ({ page }) => {
+  await gotoChita(page);
+  await page.locator('[data-rule-id="pascha"]').click();
+  const panel = page.locator('.folder-panel');
+  await expect(panel).toBeVisible();
+
+  for (const [id, expectText, forbidden] of [
+    ['pa-chasy', ['Тропарь Пасхи:', 'Христо́с воскре́се из ме́ртвых', 'Ипакои:', 'Кондак Пасхи:', 'Го́споди, поми́луй (40 раз)'], ['Перевод:', 'Помянник', 'Литература по теме', 'brif-video']],
+    ['pa-kanon', ['Песнь 1, глас 1-й', 'Ирмос:', 'Припев:', 'Песнь 9', 'Стихиры Пасхи', 'Христо́с воскре́се из ме́ртвых'], ['Перевод.', 'Аудио:', 'Краткий комментарий']],
+    ['pa-pesnopeniya', ['Стихира, глас 6', 'Тропарь, глас 5', 'Ипакои, глас 4', 'Кондак, глас 8', 'Задостойник, глас 1', 'Стихиры, глас 5'], ['Перевод:', 'Аудио:', 'Примечания', 'Пс.67']],
+  ]) {
+    await panel.locator(`[data-rule-id="${id}"]`).click();
+    const modal = page.locator('.modal-panel').last();
+    await expect(modal).toBeVisible();
+    for (const t of expectText) await expect(modal).toContainText(t);
+    for (const t of forbidden) await expect(modal).not.toContainText(t);
+    await expect(modal.locator('a[href]')).toHaveCount(0);
+    if (id === 'pa-kanon') {
+      const text = (await modal.textContent()) || '';
+      expect(text.length).toBeGreaterThan(15000);
+      for (const ode of ['Песнь 1', 'Песнь 3', 'Песнь 4', 'Песнь 5', 'Песнь 6', 'Песнь 7', 'Песнь 8', 'Песнь 9']) {
+        await expect(modal).toContainText(ode);
+      }
+    }
+    await modal.locator('.popup-close, .win-close-x, .modal-fab-close').last().click();
     await expect(panel).toBeVisible();
   }
 
@@ -552,4 +588,39 @@ test('подписи значков не рвут длинные слова по
     expect(await check(), folder).toEqual([]);
     await page.locator('.folder-panel .popup-close').first().click();
   }
+});
+
+test.describe('круглый крест закрывает с первого быстрого тапа', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('быстрые тапы по круглому кресту в окнах и меню', async ({ page }) => {
+    await gotoChita(page);
+
+    // Круглый крест в полноэкранном окне (инжектированный .win-close-x)
+    for (let i = 0; i < 4; i++) {
+      await page.locator('[data-rule-id="pomian"]').click();
+      const panel = page.locator('.pomian-panel');
+      await expect(panel).toBeVisible();
+      await panel.locator('.win-close-x').tap();
+      await expect(panel).toHaveCount(0);
+    }
+
+    // Плавающий крест в бургер-меню (.modal-fab-close)
+    for (let i = 0; i < 3; i++) {
+      await page.locator('.topbar-menu').click();
+      const drawer = page.locator('.menu-drawer');
+      await expect(drawer).toBeVisible();
+      await drawer.locator('.modal-fab-close').tap();
+      await expect(drawer).toHaveCount(0);
+    }
+
+    // Плавающий крест в папке «Чти» (.modal-fab-close)
+    for (let i = 0; i < 3; i++) {
+      await page.locator('[data-rule-id="svc-group"]').click();
+      const folder = page.locator('.folder-panel');
+      await expect(folder).toBeVisible();
+      await folder.locator('.modal-fab-close').tap();
+      await expect(folder).toHaveCount(0);
+    }
+  });
 });

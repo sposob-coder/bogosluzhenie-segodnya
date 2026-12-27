@@ -123,7 +123,7 @@ function replaceOnce(js, from, to, tag) {
 export function apply(js) {
   if (js.includes('"id":"oktoih"')) return js;
 
-  // 1. Папка «Октоих» в BgRuleTop — после «От Пасхи до Пятидесятницы»
+  // 1. Папка «Октоих» в BgRuleTop — после «Пасхального периода»
   const arr = findArray(js, 'const BgRuleTop=');
   const list = JSON.parse(js.slice(arr.start, arr.end));
   const paIdx = list.findIndex((x) => x.id === 'pascha');
@@ -162,14 +162,14 @@ export function apply(js) {
   js = replaceOnce(js, 'b==="pascha"?u(b):', 'b==="pascha"?u(b):b==="oktoih"?u(b):', 'folder branch');
   js = replaceOnce(
     js,
-    'b==="pa-calendar"?r("От Пасхи до Пятидесятницы · календарь 2027–2030",PA_CALENDAR,null):',
-    'b==="pa-calendar"?r("От Пасхи до Пятидесятницы · календарь 2027–2030",PA_CALENDAR,null):b==="ok-time"?r("Время пения Октоиха",OK_TIME_HTML,null):',
+    'b==="pa-calendar"?r("Пасхальный период · календарь 2027–2030",PA_CALENDAR,null):',
+    'b==="pa-calendar"?r("Пасхальный период · календарь 2027–2030",PA_CALENDAR,null):b==="ok-time"?r("Время пения Октоиха",OK_TIME_HTML,null):',
     'ok time branch'
   );
   js = replaceOnce(
     js,
-    'b==="pa-zlatoust"?v(b):null}',
-    'b==="pa-zlatoust"||' + OK_IDS.map((k) => 'b===' + JSON.stringify(k)).join('||') + '?v(b):null}',
+    'b==="pa-pesnopeniya"?v(b):null}',
+    'b==="pa-pesnopeniya"||' + OK_IDS.map((k) => 'b===' + JSON.stringify(k)).join('||') + '?v(b):null}',
     'prayer modal branch'
   );
 

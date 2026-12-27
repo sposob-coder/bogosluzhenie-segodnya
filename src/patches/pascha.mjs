@@ -1,8 +1,8 @@
 /**
- * Патч «От Пасхи до Пятидесятницы»: папка `pascha` на странице «Чти».
+ * Патч «Пасхальный период»: папка `pascha` на странице «Чти».
  *   - календарь Пасха → Пятидесятница на 2027–2030 (свёрнут по годам);
  *   - тропарь и кондак Пасхи (офлайн-текст), Часы Пасхи, Пасхальный канон,
- *     Пасхальные песнопения, Огласительное слово свт. Иоанна Златоуста (am/jm);
+ *     Пасхальные песнопения (только текст: без переводов, аудио и ссылок);
  *   - пояснения: молитвенное правило в пасхальные дни, о Светлой седмице
  *     и Пятидесятнице (офлайн, без ссылок).
  * Идемпотентен: повторный запуск ничего не меняет.
@@ -18,36 +18,129 @@ const SVG = {
   kanon: '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><path d="M5.5 9.5c3.6-1.4 7-1.4 10.5 1.2 3.5-2.6 6.9-2.6 10.5-1.2v15c-3.6-1.4-7-1.4-10.5 1.2-3.5-2.6-6.9-2.6-10.5-1.2z" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 10.7v15" stroke="#c47b2a" stroke-width="1.2"/><path d="M9 14h4M9 17h4M19 14h4M19 17h4" stroke="#f0b429" stroke-width="1.2" stroke-linecap="round"/></svg>',
   pesnopeniya: '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><path d="M13 23V9.5l11-2.5v13" fill="none" stroke="#c9a227" stroke-width="1.7" stroke-linejoin="round"/><ellipse cx="10.5" cy="23.2" rx="2.8" ry="2" fill="#f0b429" stroke="#c47b2a" stroke-width="1.2"/><ellipse cx="21.5" cy="20.2" rx="2.8" ry="2" fill="#f0b429" stroke="#c47b2a" stroke-width="1.2"/><path d="M13 12.5l11-2.5" stroke="#c47b2a" stroke-width="1.2"/></svg>',
   pravilo: '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><rect x="12.5" y="15" width="7" height="11" rx="1.4" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.5"/><path d="M16 8.8c1.8 1.9 2.6 3.3 2.6 4.7a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.8 2.6-4.7z" fill="#f0b429"/><path d="M9.5 27.4h13" stroke="#c47b2a" stroke-width="2" stroke-linecap="round"/></svg>',
-  znachenie: '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><path d="M16 4.5c1.6 3.2 1.6 5.4 0 7.5-1.6-2.1-1.6-4.3 0-7.5z" fill="#f0b429"/><path d="M6.5 15.5c2.5-3 5.8-3.2 9.5-1 3.7-2.2 7-2 9.5 1-1.8 5.8-5.3 9.5-9.5 11.5-4.2-2-7.7-5.7-9.5-11.5z" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 14.5v10M12.5 18.5h7" stroke="#c47b2a" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  zlatoust: '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><path d="M6 8.5h8.5c1 0 1.5.6 1.5 1.5v15c0-.9-.5-1.5-1.5-1.5H6z" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.5"/><path d="M26 8.5h-8.5c-1 0-1.5.6-1.5 1.5v15c0-.9.5-1.5 1.5-1.5H26z" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.5"/><path d="M16 6v3.5" stroke="#f0b429" stroke-width="1.6" stroke-linecap="round"/><path d="M9 13h4M9 16h4M19 13h4M19 16h4" stroke="#c47b2a" stroke-width="1.1" stroke-linecap="round"/></svg>'
+  znachenie: '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><path d="M16 4.5c1.6 3.2 1.6 5.4 0 7.5-1.6-2.1-1.6-4.3 0-7.5z" fill="#f0b429"/><path d="M6.5 15.5c2.5-3 5.8-3.2 9.5-1 3.7-2.2 7-2 9.5 1-1.8 5.8-5.3 9.5-9.5 11.5-4.2-2-7.7-5.7-9.5-11.5z" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 14.5v10M12.5 18.5h7" stroke="#c47b2a" stroke-width="1.5" stroke-linecap="round"/></svg>'
 };
 
 const PA_ITEMS = [
-  { id: 'pa-calendar', ic: SVG.calendar, lbl: 'Календарь: Пасха → Пятидесятница' },
+  { id: 'pa-calendar', ic: SVG.calendar, lbl: 'Пасхальный период' },
   { id: 'pa-tropar', ic: SVG.tropar, lbl: 'Тропарь и кондак Пасхи' },
   { id: 'pa-chasy', ic: SVG.chasy, lbl: 'Часы Святой Пасхи' },
   { id: 'pa-kanon', ic: SVG.kanon, lbl: 'Пасхальный канон Дамаскина' },
   { id: 'pa-pesnopeniya', ic: SVG.pesnopeniya, lbl: 'Пасхальные песнопения' },
   { id: 'pa-pravilo', ic: SVG.pravilo, lbl: 'Правило в пасхальные дни' },
-  { id: 'pa-znachenie', ic: SVG.znachenie, lbl: 'О Светлой седмице и Троице' },
-  { id: 'pa-zlatoust', ic: SVG.zlatoust, lbl: 'Огласительное слово на Пасху' }
+  { id: 'pa-znachenie', ic: SVG.znachenie, lbl: 'О Светлой седмице и Троице' }
 ];
 
 const PA_AM = {
   'pa-tropar': '/molitvoslov/tropari-i-kondaki-gospodskie.html#pascha',
   'pa-chasy': '/chasy-pasxalnye',
   'pa-kanon': '/molitvoslov/pasxalnyj-kanon-tvorenie-ioanna-damaskina.html',
-  'pa-pesnopeniya': '/pashalnye-pesnopeniya',
-  'pa-zlatoust': '/slovo-oglasitelnoe-na-svyatuyu-pashu'
+  'pa-pesnopeniya': '/pashalnye-pesnopeniya'
 };
 
 const PA_TITLES = [
   ['pa-tropar', 'Пасха · тропарь и кондак'],
   ['pa-chasy', 'Часы Святой Пасхи'],
   ['pa-kanon', 'Пасхальный канон, творение Иоанна Дамаскина'],
-  ['pa-pesnopeniya', 'Пасхальные песнопения'],
-  ['pa-zlatoust', 'Огласительное слово на Святую Пасху (свт. Иоанн Златоуст)']
+  ['pa-pesnopeniya', 'Пасхальные песнопения']
 ];
+
+/**
+ * Специализированная очистка трёх пасхальных страниц azbyka перед показом:
+ * только текст (с рубриками) — без переводов, аудио, примечаний, фото и ссылок.
+ * Внедряется в бандл через .toString(), поэтому не зависит от минификации.
+ */
+function BgPaschaClean(e, __html) {
+  const r = new DOMParser().parseFromString(__html, 'text/html');
+  const l =
+    r.querySelector('.article-single-content') ||
+    r.querySelector('.entry-content') ||
+    r.querySelector('.post-content') ||
+    r.querySelector('main') ||
+    r.body;
+  if (!l) throw new Error('Страница не содержит текста');
+  const chasy = e === am['pa-chasy'];
+  const kanon = e === am['pa-kanon'];
+  const BgIsSlavic = (s) => /[\u0301\u0486\u0463\u0467\u0471\u0473\u0475]/.test(s);
+
+  // Общие нетекстовые блоки: переводы, аудио, примечания, иллюстрации, литература
+  l.querySelectorAll(
+    'script,style,header,footer,nav,figure,details,hr,.bg_forreaders,.audioframe,' +
+      '[class*=audio],[class*=player],.vignette,.icon_fixed,.decor-box,' +
+      '.related-posts-title,.literature-list,.bg_data_tooltip,.footnotes-details,' +
+      '.translate,.translate-2'
+  ).forEach((s) => s.remove());
+  [...l.children].forEach((s) => {
+    if (/^(Аудио:?|\d{2}:\d{2})$/i.test(s.textContent.trim())) s.remove();
+  });
+
+  if (chasy) {
+    // Вступление, видео и заголовок «Текст Часов Пасхи» → только сами часы
+    let started = false;
+    for (const s of [...l.children]) {
+      if (!started) {
+        if (s.tagName === 'H2' && /Текст Часов Пасхи/.test(s.textContent)) {
+          s.remove();
+          started = true;
+          continue;
+        }
+        s.remove();
+      } else if (s.tagName === 'P' && !s.textContent.trim()) {
+        s.remove();
+      }
+    }
+  }
+
+  if (kanon) {
+    // Полный канон: от «Песнь 1» до конца, все ирмосы, припевы, стихиры
+    let started = false;
+    for (const s of [...l.children]) {
+      if (!started) {
+        if (s.tagName === 'H3' && /^Песнь 1/.test(s.textContent.trim())) started = true;
+        else s.remove();
+      } else if (!s.matches('h2,h3,h4,p.gprayer,p.center,p[align=center]')) {
+        s.remove();
+      }
+    }
+  }
+
+  if (!chasy && !kanon) {
+    // Песнопения: после <br> идёт русский перевод — обрезаем до него
+    l.querySelectorAll('p').forEach((p) => {
+      for (const br of [...p.querySelectorAll('br')]) {
+        let n = br.nextSibling;
+        let hasRu = false;
+        while (n) {
+          if (
+            n.nodeType === 1 &&
+            n.tagName === 'EM' &&
+            !BgIsSlavic(n.textContent)
+          ) {
+            hasRu = true;
+          }
+          n = n.nextSibling;
+        }
+        if (hasRu) {
+          while (br.nextSibling) p.removeChild(br.nextSibling);
+          br.remove();
+          break;
+        }
+      }
+    });
+    l.querySelectorAll('a[href^="#_ftn"],a[id^="_ftn"]').forEach((a) => {
+      const s = a.closest('span');
+      (s || a).remove();
+    });
+    l.querySelectorAll('.bg_data_title').forEach((s) => s.remove());
+  }
+
+  // Распаковываем ссылки (глоссарий, Библия), оставляя только их текст
+  l.querySelectorAll('a').forEach((a) => a.replaceWith(...a.childNodes));
+  l.querySelectorAll('span[style*="font-weight: normal"]').forEach((s) => {
+    if (!s.textContent.trim()) s.remove();
+  });
+  return l.innerHTML;
+}
 
 function findArray(js, marker) {
   const i = js.indexOf(marker);
@@ -85,7 +178,7 @@ function replaceOnce(js, from, to, tag) {
 export function apply(js) {
   if (js.includes('"id":"pascha"')) return js;
 
-  // 1. Папка «От Пасхи до Пятидесятницы» в BgRuleTop — после «Великого поста»
+  // 1. Папка «Пасхальный период» в BgRuleTop — после «Великого поста»
   const arr = findArray(js, 'const BgRuleTop=');
   const list = JSON.parse(js.slice(arr.start, arr.end));
   const vpIdx = list.findIndex((x) => x.id === 'velikiy-post');
@@ -94,7 +187,7 @@ export function apply(js) {
     id: 'pascha',
     kind: 'folder',
     ic: SVG.folder,
-    lbl: 'От Пасхи до Пятидесятницы',
+    lbl: 'Пасхальный период',
     items: PA_ITEMS.map(({ id, ic, lbl }) => ({ id, kind: 'action', ic, lbl }))
   });
   js = js.slice(0, arr.start) + JSON.stringify(list) + js.slice(arr.end);
@@ -122,7 +215,7 @@ export function apply(js) {
     branchAnchor,
     branchAnchor +
       'b==="pascha"?u(b):' +
-      'b==="pa-calendar"?r("От Пасхи до Пятидесятницы · календарь 2027–2030",PA_CALENDAR,null):' +
+      'b==="pa-calendar"?r("Пасхальный период · календарь 2027–2030",PA_CALENDAR,null):' +
       'b==="pa-pravilo"?r("Молитвенное правило в пасхальные дни",PA_PRAVILO,null):' +
       'b==="pa-znachenie"?r("О Светлой седмице и Пятидесятнице",PA_ZNACHENIE,null):',
     'onContent branches'
@@ -154,6 +247,18 @@ export function apply(js) {
     jmAnchor,
     jmAnchor + PA_TITLES.map(([k, v]) => JSON.stringify([k, v])).join(',') + ',',
     'jm'
+  );
+
+  // 7. Только текст для Часов, канона и песнопений (без переводов, аудио и ссылок)
+  const fmAnchor = 'async function fm(e){/*KANONY_ALL_FULL*//*KANONY_ALL_DIRECT*/';
+  js = replaceOnce(
+    js,
+    fmAnchor,
+    BgPaschaClean.toString() + ';' +
+      fmAnchor +
+      'if(e===am["pa-chasy"]||e===am["pa-kanon"]||e===am["pa-pesnopeniya"])' +
+      'return BgPaschaClean(e,BgPrayersLocal[e]||await Dd(Ot.isNativePlatform()?`${Vl}${e}`:`${Rd}${e}`));',
+    'fm pascha clean'
   );
 
   return js;
