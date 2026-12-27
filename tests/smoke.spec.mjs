@@ -724,6 +724,13 @@ test('текст «Последование ко Св. Причащению» п
   const content = page.locator('.content-panel');
   await expect(content).toContainText('Последование ко Св. Причащению');
   await expect(content.locator('audio[src="/assets/pravilo-fotiy.m4a"]')).toHaveCount(1);
+  // Текст подгружается с azbyka.ru через прокси; на CI он может прийти позже
+  // аудио, поэтому ждём реального длинного текста, а не только заголовка окна.
+  await expect(content.locator('.modal-loading')).toHaveCount(0, { timeout: 30000 });
+  await page.waitForFunction(() => {
+    const b = document.querySelector('.content-panel .modal-body');
+    return b && b.scrollHeight - b.clientHeight > 10000;
+  }, { timeout: 30000 });
   await page.waitForFunction(() => {
     const a = document.querySelector('.content-panel audio');
     return a && isFinite(a.duration) && a.duration > 1800;

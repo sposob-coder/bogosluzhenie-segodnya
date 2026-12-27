@@ -41,7 +41,12 @@ const HELPER = `${MARKER}
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-      try{new ResizeObserver(sync).observe(body)}catch(e){}
+      try{
+        const ro=new ResizeObserver(sync);
+        ro.observe(body);
+        if(body.firstElementChild)ro.observe(body.firstElementChild);
+      }catch(e){}
+      (window.__bgAudioScrollSyncFns=window.__bgAudioScrollSyncFns||[]).push(sync);
       sync();
     }
   }
@@ -49,7 +54,13 @@ const HELPER = `${MARKER}
     window.__bgAudioScrollSync=1;
     try{
       let t=0;
-      const mo=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(BgAudioScrollBind,60)});
+      const mo=new MutationObserver(()=>{
+        clearTimeout(t);
+        t=setTimeout(()=>{
+          BgAudioScrollBind();
+          for(const f of window.__bgAudioScrollSyncFns||[])f();
+        },60);
+      });
       const start=()=>mo.observe(document.body,{childList:true,subtree:true});
       if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
     }catch(e){}
