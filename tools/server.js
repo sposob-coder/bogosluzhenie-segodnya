@@ -39,14 +39,38 @@ const MIME = {
   '.apk': 'application/vnd.android.package-archive',
 };
 
-function serveStatic(res, filePath) {
+function serveStatic(req, res, filePath) {
   const ext = path.extname(filePath).toLowerCase();
   const mime = MIME[ext] || 'application/octet-stream';
   const stat = fs.statSync(filePath);
+  const cacheControl = ext === '.html' || ext === '.webmanifest' ? 'no-cache' : 'public, max-age=31536000, immutable';
+  // Range-запросы нужны для перемотки аудио (pravilo-fotiy.m4a и др.)
+  const range = req.headers.range;
+  const m = range && /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (m) {
+    let start = m[1] ? parseInt(m[1], 10) : 0;
+    let end = m[2] ? parseInt(m[2], 10) : stat.size - 1;
+    if (isNaN(start) || start >= stat.size || (m[2] && (isNaN(end) || end < start))) {
+      res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+      res.end();
+      return;
+    }
+    end = Math.min(end, stat.size - 1);
+    res.writeHead(206, {
+      'Content-Type': mime,
+      'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+      'Cache-Control': cacheControl,
+    });
+    fs.createReadStream(filePath, { start, end }).pipe(res);
+    return;
+  }
   res.writeHead(200, {
     'Content-Type': mime,
     'Content-Length': stat.size,
-    'Cache-Control': ext === '.html' || ext === '.webmanifest' ? 'no-cache' : 'public, max-age=31536000, immutable',
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': cacheControl,
   });
   fs.createReadStream(filePath).pipe(res);
 }
@@ -141,12 +165,12 @@ const server = http.createServer((req, res) => {
 
   try {
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-      serveStatic(res, filePath);
+      serveStatic(req, res, filePath);
     } else {
       // SPA fallback
       const indexPath = path.join(WEB_DIR, 'index.html');
       if (fs.existsSync(indexPath)) {
-        serveStatic(res, indexPath);
+        serveStatic(req, res, indexPath);
       } else {
         res.writeHead(404);
         res.end('Not found');

@@ -1,0 +1,53 @@
+/**
+ * Синхронная прокрутка текста «Последование ко Св. Причащению» с аудио
+ * иером. Фотия (/assets/pravilo-fotiy.m4a, ~30 мин 47 с).
+ *
+ * Позиция текста (scrollTop контейнера .modal-body) соответствует доле
+ * прослушанного времени: currentTime / duration. При воспроизведении текст
+ * проезжает с начала до конца за всю длительность записи; на паузе остаётся
+ * на месте; при перемотке аудио сразу переходит в синхронное место.
+ * Идемпотентен (dataset.bgScrollSync + window.__bgAudioScrollSync).
+ */
+
+const MARKER = '/*NAV82_AUDIO_SCROLL_SYNC*/';
+const ANCHOR = 'function BgAudioPlayer({';
+
+const HELPER = `${MARKER}
+(function(){
+  function BgAudioScrollBind(){
+    for(const panel of document.querySelectorAll(".content-panel")){
+      const audio=panel.querySelector('audio[src*="pravilo-fotiy.m4a"]');
+      const body=panel.querySelector(".modal-body");
+      if(!audio||!body||audio.dataset.bgScrollSync)continue;
+      audio.dataset.bgScrollSync="1";
+      const sync=()=>{
+        const d=audio.duration;
+        if(!isFinite(d)||d<=0)return;
+        const max=body.scrollHeight-body.clientHeight;
+        if(max<=0)return;
+        const p=Math.max(0,Math.min(1,audio.currentTime/d));
+        const top=p*max;
+        if(Math.abs(body.scrollTop-top)>1)body.scrollTop=top;
+      };
+      for(const ev of ["loadedmetadata","durationchange","timeupdate","play","playing","pause","seeking","seeked","ratechange","ended"])audio.addEventListener(ev,sync);
+      sync();
+    }
+  }
+  if(!window.__bgAudioScrollSync){
+    window.__bgAudioScrollSync=1;
+    try{
+      let t=0;
+      const mo=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(BgAudioScrollBind,60)});
+      const start=()=>mo.observe(document.body,{childList:true,subtree:true});
+      if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+    }catch(e){}
+  }
+})();
+`;
+
+export function apply(js) {
+  if (js.includes(MARKER)) return js;
+  const at = js.indexOf(ANCHOR);
+  if (at < 0) throw new Error('[audio-scroll-sync] не найден BgAudioPlayer');
+  return js.slice(0, at) + HELPER + js.slice(at);
+}

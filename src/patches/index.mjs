@@ -22,6 +22,7 @@ import { apply as velikiyPost } from './velikiy-post.mjs';
 import { apply as chtiFixes } from './chti-fixes.mjs';
 import { apply as pascha } from './pascha.mjs';
 import { apply as oktoih } from './oktoih.mjs';
+import { apply as audioScrollSync } from './audio-scroll-sync.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -170,5 +171,10 @@ export const patches = [
     name: 'oktoih',
     apply: oktoih,
     markers: ['"id":"oktoih"', '"ok-g1"', '"ok-g8"', 'b==="oktoih"?u(b):', 'const BgOkAudio=', 'ok-g1-tropar.mp3', 'ok-stihira-text'],
+  },
+  {
+    name: 'audio-scroll-sync',
+    apply: audioScrollSync,
+    markers: ['/*NAV82_AUDIO_SCROLL_SYNC*/', 'BgAudioScrollBind', 'pravilo-fotiy.m4a'],
   },
 ];

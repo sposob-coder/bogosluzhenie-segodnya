@@ -656,3 +656,62 @@ test('над строкой «Глас …» на главной страниц�
   );
   expect(next).toBe(txt);
 });
+
+test('текст «Последование ко Св. Причащению» прокручивается синхронно с аудио', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoChita(page);
+  await page.locator('[data-rule-id="prayer"]').click();
+  await page.locator('.folder-panel [data-rule-id="communion"]').click();
+  const content = page.locator('.content-panel');
+  await expect(content).toContainText('Последование ко Св. Причащению');
+  await expect(content.locator('audio[src="/assets/pravilo-fotiy.m4a"]')).toHaveCount(1);
+  await page.waitForFunction(() => {
+    const a = document.querySelector('.content-panel audio');
+    return a && isFinite(a.duration) && a.duration > 1800;
+  }, { timeout: 20000 });
+
+  const state = () => page.evaluate(() => {
+    const a = document.querySelector('.content-panel audio');
+    const b = document.querySelector('.content-panel .modal-body');
+    const max = b.scrollHeight - b.clientHeight;
+    return { p: a.currentTime / a.duration, ratio: max > 0 ? b.scrollTop / max : 0, scrollTop: b.scrollTop, paused: a.paused };
+  });
+
+  // Перемотка аудио сразу переводит текст в соответствующее место (0 → 50% → 75% → 0)
+  for (const part of [0.5, 0.75, 0]) {
+    await page.evaluate(async (part) => {
+      const a = document.querySelector('.content-panel audio');
+      a.currentTime = a.duration * part;
+      await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
+    }, part);
+    await expect.poll(async () => (await state()).ratio, { timeout: 5000 }).toBeCloseTo(part, 2);
+  }
+
+  // При воспроизведении текст едет вместе с аудио
+  await page.evaluate(async () => {
+    const a = document.querySelector('.content-panel audio');
+    a.currentTime = a.duration * 0.2;
+    await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
+    a.playbackRate = 16;
+    await a.play();
+  });
+  await page.waitForTimeout(1000);
+  const playing = await state();
+  expect(playing.paused).toBe(false);
+  expect(playing.ratio).toBeGreaterThan(0.2);
+  expect(Math.abs(playing.ratio - playing.p)).toBeLessThan(0.02);
+
+  // На паузе текст остаётся на месте
+  await page.evaluate(() => document.querySelector('.content-panel audio').pause());
+  const paused = await state();
+  await page.waitForTimeout(800);
+  const still = await state();
+  expect(still.scrollTop).toBe(paused.scrollTop);
+
+  // Возобновление — снова синхронно
+  await page.evaluate(() => document.querySelector('.content-panel audio').play());
+  await page.waitForTimeout(900);
+  const resumed = await state();
+  expect(resumed.scrollTop).toBeGreaterThan(still.scrollTop);
+  expect(Math.abs(resumed.ratio - resumed.p)).toBeLessThan(0.02);
+});
