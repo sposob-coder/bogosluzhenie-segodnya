@@ -6,6 +6,7 @@
  */
 
 import { OK_GLASY } from './oktoih-data.mjs';
+import { OK_STIHIRY } from './oktoih-stihiry-data.mjs';
 
 const OK_FOLDER_IC =
   '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">' +
@@ -13,7 +14,7 @@ const OK_FOLDER_IC =
   '<path d="M16 4.5v4M16 23.5v4M4.5 16h4M23.5 16h4M8 8l2.8 2.8M21.2 21.2L24 24M24 8l-2.8 2.8M10.8 21.2L8 24" stroke="#f0b429" stroke-width="1.5" stroke-linecap="round"/>' +
   '<path d="M16 11v10M12.5 14.5h7" stroke="#c47b2a" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-function glasIcon(n) {
+export function glasIcon(n) {
   return (
     '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">' +
     '<path d="M5 9.5c3.6-1.4 7-1.4 11 1.2 4-2.6 7.4-2.6 11-1.2v15.5c-3.6-1.4-7-1.4-11 1.2-4-2.6-7.4-2.6-11-1.2z" fill="#fdf6e3" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/>' +
@@ -69,20 +70,22 @@ const OK_ITEMS = [
 const OK_AM = Object.fromEntries(
   OK_IDS.map((id, i) => [id, '/molitvoslov/tropari-i-kondaki-voskresnye-vosmi-glasov.html#n' + (i + 1)])
 );
-const OK_TITLES = OK_IDS.map((id, i) => [id, 'Октоих · ' + (i + 1) + '-й глас (тропарь и кондак воскресный)']);
+const OK_TITLES = OK_IDS.map((id, i) => [id, 'Октоих · ' + (i + 1) + '-й глас (стихира, тропарь и кондак воскресные)']);
 
-/** Три напева осмогласия на каждый глас (тропарный, стихирный, на Господи воззвах). */
+/** Три напева осмогласия на каждый глас (тропарный, стихирный, на Господи воззвах).
+ *  Под «Стихирным напевом» показывается текст соответствующей стихиры воскресной. */
 const OK_CHANTS = [
   ['tropar', 'Тропарный напев'],
   ['stihir', 'Стихирный напев'],
   ['vozvah', 'На Господи воззвах'],
 ];
 const OK_AUDIO = Object.fromEntries(
-  OK_IDS.map((id) => [
+  OK_IDS.map((id, i) => [
     id,
     OK_CHANTS.map(([kind, caption]) => ({
       src: '/assets/audio/' + id + '-' + kind + '.mp3',
       caption,
+      ...(kind === 'stihir' ? { title: 'Стихира воскресная, глас ' + (i + 1), text: OK_STIHIRY[i] } : {}),
     })),
   ])
 );
@@ -150,11 +153,12 @@ export function apply(js) {
     'OK_TIME_HTML const'
   );
 
-  // 2c. Показывать три аудионапева в окне гласа (над текстом тропаря и кондака)
+  // 2c. Показывать три аудионапева в окне гласа (над текстом тропаря и кондака),
+  //     а под «Стихирным напевом» — текст соответствующей стихиры воскресной
   js = replaceOnce(
     js,
     'BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
-    'BgOkAudio[e]?o.jsx("div",{className:"rule-audio ok-audio",children:BgOkAudio[e].map(t=>o.jsxs("div",{className:"ok-audio-track",children:[o.jsx("p",{className:"ok-audio-title",children:t.caption}),o.jsx("audio",{src:t.src,controls:!0,preload:"metadata",playsInline:!0})]}))}):BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
+    'BgOkAudio[e]?o.jsx("div",{className:"rule-audio ok-audio",children:BgOkAudio[e].map(t=>o.jsxs("div",{className:"ok-audio-track",children:[o.jsx("p",{className:"ok-audio-title",children:t.caption}),o.jsx("audio",{src:t.src,controls:!0,preload:"metadata",playsInline:!0}),t.text?o.jsxs("div",{className:"ok-stihira",children:[o.jsx("p",{className:"ok-stihira-title",children:t.title}),o.jsx("p",{className:"ok-stihira-text",children:t.text})]}):null]}))}):BgAudioMeta[e]||BgSingleAudio[e]?o.jsx(BgAudioPlayer,{kind:e}):null',
     'oktoih audio player'
   );
 

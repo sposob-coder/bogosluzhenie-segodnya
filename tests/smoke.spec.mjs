@@ -533,6 +533,17 @@ test('раздел «Октоих»: время пения и восемь гл�
     ['stihir', 'Стихирный напев'],
     ['vozvah', 'На Господи воззвах'],
   ];
+  // Первые стихиры воскресные на «Господи, воззвах» — текст аудио «Стихирный напев»
+  const stihiry = [
+    'Вече́рния на́ша моли́твы приими́',
+    'Пре́жде ве́к от Отца́ Ро́ждшемуся',
+    'Твои́м Кресто́м, Христе́ Спа́се',
+    'Животворя́щему Твоему́ Кресту́',
+    'Честны́м Твои́м Кресто́м, Христе́',
+    'Побе́ду име́я, Христе́',
+    'Прииди́те, возра́дуемся Го́сподеви',
+    'Вече́рнюю пе́снь, и слове́сную слу́жбу',
+  ];
   for (let n = 1; n <= 8; n++) {
     await panel.locator(`[data-rule-id="ok-g${n}"]`).click();
     const content = page.locator('.content-panel');
@@ -540,6 +551,8 @@ test('раздел «Октоих»: время пения и восемь гл�
     await expect(content).toContainText(`Кондак воскресный, глас ${n}`);
     await expect(content.locator('.ok-audio-title')).toHaveText(chants.map(([, c]) => c));
     await expect(content.locator('audio')).toHaveCount(3);
+    await expect(content.locator('.ok-audio-track').nth(1).locator('.ok-stihira-title')).toHaveText(`Стихира воскресная, глас ${n}`);
+    await expect(content.locator('.ok-audio-track').nth(1).locator('.ok-stihira-text')).toContainText(stihiry[n - 1]);
     for (const [kind] of chants) {
       const src = `/assets/audio/ok-g${n}-${kind}.mp3`;
       await expect(content.locator(`audio[src="${src}"]`)).toHaveCount(1);
@@ -623,4 +636,23 @@ test.describe('круглый крест закрывает с первого б
       await expect(folder).toHaveCount(0);
     }
   });
+});
+
+test('над строкой «Глас …» на главной странице «Календарь» показан значок гласа из Октоиха', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.splash-calendar-body')).toBeVisible({ timeout: 20000 });
+  const glasLine = page.locator('.splash-calendar-body p', { hasText: /^Глас\s+[1-8]/ });
+  await expect(glasLine).toHaveCount(1);
+  const txt = ((await glasLine.textContent()) || '').replace(/\s+/g, ' ').trim();
+  const n = txt.match(/^Глас\s+([1-8])/)?.[1];
+  expect(n).toBeTruthy();
+
+  const icon = page.locator('.splash-calendar-body .bg-glas-icon');
+  await expect(icon).toHaveCount(1);
+  await expect(icon.locator('svg')).toHaveCount(1);
+  await expect(icon.locator('svg text')).toHaveText(n);
+  const next = await page.evaluate(() =>
+    ((document.querySelector('.splash-calendar-body .bg-glas-icon')?.nextElementSibling?.textContent) || '').replace(/\s+/g, ' ').trim()
+  );
+  expect(next).toBe(txt);
 });

@@ -1,14 +1,17 @@
 /**
- * Если в конце списка святых календаря есть празднование иконы Богородицы
- * («иконы Богородицы „Нечаянная Радость“»), под этой строкой показываем
- * изображение иконы. Образы берутся из каталога https://pravicon.com/b
- * (словарь calendar-icons-data.mjs: по одному образу на икону, первый в
- * каталоге). Если в словаре названия нет — пробуем API ru.wikipedia.org.
- * Работает на стартовом экране (.splash-calendar-body) и в виджете
- * «Православный календарь» (.calendar-body). Идемпотентен.
+ * Украшения календаря на стартовом экране (.splash-calendar-body) и в виджете
+ * «Православный календарь» (.calendar-body):
+ * 1) если в конце списка святых есть празднование иконы Богородицы
+ *    («иконы Богородицы „Нечаянная Радость“»), под этой строкой показываем
+ *    изображение иконы. Образы берутся из каталога https://pravicon.com/b
+ *    (словарь calendar-icons-data.mjs: по одному образу на икону, первый в
+ *    каталоге). Если в словаре названия нет — пробуем API ru.wikipedia.org.
+ * 2) над строкой «Глас N, …» показываем значок этого гласа (1–8) из «Октоиха».
+ * Идемпотентен.
  */
 
 import { ICONS } from './calendar-icons-data.mjs';
+import { glasIcon } from './oktoih.mjs';
 
 const MARKER = '/*NAV82_CALENDAR_ICON*/';
 const EM_START = 'function Em({';
@@ -82,10 +85,27 @@ function BgFeastFixCase(root){
     t.nodeValue=t.nodeValue.replace(/^(\\s*)икон[аы]/i,"$1Икона");
   }
 }
+const BgGlasIcons=${JSON.stringify(Array.from({length:9},(_,i)=>i?glasIcon(i):''))};
+function BgGlasDecorate(root){
+  const ps=root.querySelectorAll("p");
+  for(const p of ps){
+    if(p.dataset.bgGlas)continue;
+    const txt=(p.textContent||"").replace(/\\s+/g," ").trim();
+    const m=txt.match(/^Глас\\s+([1-8])(?:\\D|$)/i);
+    if(!m)continue;
+    const n=+m[1];
+    p.dataset.bgGlas=String(n);
+    const box=document.createElement("div");
+    box.className="bg-glas-icon";
+    box.innerHTML=BgGlasIcons[n];
+    p.insertAdjacentElement("beforebegin",box);
+  }
+}
 function BgFeastDecorate(){
   const roots=document.querySelectorAll(".splash-calendar-body,.calendar-body");
   for(const root of roots){
     BgFeastFixCase(root);
+    BgGlasDecorate(root);
     const spans=root.querySelectorAll("span");
     for(const sp of spans){
       if(sp.dataset.feastIcon)continue;

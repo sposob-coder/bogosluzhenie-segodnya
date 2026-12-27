@@ -131,7 +131,7 @@ export const patches = [
   {
     name: 'calendar-icon',
     apply: calendarIcon,
-    markers: ['/*NAV82_CALENDAR_ICON*/', 'BgFeastIcon(name)'],
+    markers: ['/*NAV82_CALENDAR_ICON*/', 'BgFeastIcon(name)', 'BgGlasDecorate(root)'],
   },
   {
     name: 'tropary-top',
@@ -169,6 +169,6 @@ export const patches = [
   {
     name: 'oktoih',
     apply: oktoih,
-    markers: ['"id":"oktoih"', '"ok-g1"', '"ok-g8"', 'b==="oktoih"?u(b):', 'const BgOkAudio=', 'ok-g1-tropar.mp3'],
+    markers: ['"id":"oktoih"', '"ok-g1"', '"ok-g8"', 'b==="oktoih"?u(b):', 'const BgOkAudio=', 'ok-g1-tropar.mp3', 'ok-stihira-text'],
   },
 ];
