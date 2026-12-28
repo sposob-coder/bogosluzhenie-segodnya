@@ -23,6 +23,7 @@ import { apply as chtiFixes } from './chti-fixes.mjs';
 import { apply as pascha } from './pascha.mjs';
 import { apply as oktoih } from './oktoih.mjs';
 import { apply as audioScrollSync } from './audio-scroll-sync.mjs';
+import { apply as azbykaEmptyFallback } from './azbyka-empty-fallback.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -186,5 +187,10 @@ export const patches = [
     name: 'audio-scroll-sync',
     apply: audioScrollSync,
     markers: ['/*NAV82_AUDIO_SCROLL_SYNC*/', 'BgAudioScrollBind', 'pravilo-fotiy.m4a', 'kanony-all.mp3'],
+  },
+  {
+    name: 'azbyka-empty-fallback',
+    apply: azbykaEmptyFallback,
+    markers: ['/*NAV82_AZBYKA_EMPTY_FALLBACK*/', 'BgPageEmpty', 'BgShortUrl', 'size=short'],
   },
 ];
