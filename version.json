@@ -1,5 +1,5 @@
 {
-  "version": "2.0.24",
+  "version": "2.0.25",
   "released": "2026-12-28",
   "notes": "Страница «Календарь» снова загружается полностью: при пустом ответе azbyka страница перезагружается с size=short",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
