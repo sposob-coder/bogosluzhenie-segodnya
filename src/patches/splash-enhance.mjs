@@ -4,9 +4,11 @@
  *    возвращает обычный размер);
  *  - «Аудио Радио Вера» → «Радио „Вера“»;
  *  - кнопки прослушивания без «— слушать»;
- *  - «Тропари дня» подняты выше блока «Радио „Вера“»;
- *  - между ними — кнопка-заголовок «Рядовое чтение», открывающая то же окно
- *    BgReadingsModal, что и значок «Рядовое чтение» в группе «Священное писание»;
+ *  - «Тропари дня» подняты выше блока «Радио „Вера“» и свёрнуты под
+ *    кнопкой-заголовком, которая раскрывает список тропарей по нажатию;
+ *  - между ними — кнопка-заголовок «Рядовое чтение» в том же стиле, открывающая
+ *    то же окно BgReadingsModal, что и значок «Рядовое чтение» в группе
+ *    «Священное писание»;
  *  - кнопки «Радио „Вера“» оформлены в стиле нативного аудиоплеера
  *    (см. src/overrides.css).
  * Идемпотентен.
@@ -27,7 +29,8 @@ const EM_HEAD =
 // onReadings добавляем перед onAudioClose, чтобы не ломать якорь
 // calendar-icon.mjs ('onAudioClose:d}){')
 const EM_HEAD_NEW =
-  'function Em({data:e,loading:t,error:er,date:r,onDateChange:l,onToday:i,onPrevDay:s,onNextDay:a,onAudio:u,audioKind:c,onReadings:rd,onAudioClose:d}){';
+  'function Em({data:e,loading:t,error:er,date:r,onDateChange:l,onToday:i,onPrevDay:s,onNextDay:a,onAudio:u,audioKind:c,onReadings:rd,onAudioClose:d}){' +
+  'const[trOpen,trSet]=S.useState(!1);';
 
 const DOCK =
   'o.jsxs("div",{className:"gospel-dock",children:[' +
@@ -45,9 +48,11 @@ const DOCK_NEW =
   REORDER +
   'o.jsxs("div",{className:"gospel-dock",children:[' +
   'e!=null&&e.troparyHtml?o.jsxs("div",{className:"splash-tropary",children:[' +
-  'o.jsx("h3",{children:"Тропари дня"}),' +
-  'o.jsx("div",{className:"splash-tropary-body",dangerouslySetInnerHTML:{__html:e.troparyHtml}})]}):null,' +
-  'o.jsx("button",{type:"button",className:"splash-readings-btn",onClick:()=>rd&&rd(),children:"Рядовое чтение"}),' +
+  'o.jsx("button",{type:"button",className:"splash-section-btn","aria-expanded":trOpen?"true":"false",' +
+  'onClick:()=>trSet(!trOpen),children:"Тропари дня"}),' +
+  'o.jsx("div",{className:"splash-tropary-body",hidden:!trOpen,' +
+  'dangerouslySetInnerHTML:{__html:e.troparyHtml}})]}):null,' +
+  'o.jsx("button",{type:"button",className:"splash-section-btn",onClick:()=>rd&&rd(),children:"Рядовое чтение"}),' +
   'o.jsx("p",{className:"gospel-caption",children:"Радио «Вера»"}),' +
   'o.jsxs("div",{className:"gospel-actions",children:[' +
   'playBtn("calendar","Календарь дня","Календарь дня"),' +

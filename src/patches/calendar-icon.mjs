@@ -124,6 +124,20 @@ function BgGlasCardHtml(n){
     '<button type="button" class="bg-glas-close" aria-label="Свернуть глас">Свернуть</button></div>'+
     audio+'<div class="bg-glas-texts worship-content">'+d.tropar+d.stihira+d.kondak+'</div></div>';
 }
+function BgGlasScrollToTop(el){
+  // Раскрытый блок «Глас N…» + карточка Октоиха подтягиваются к верху
+  // видимой части страницы (сразу под закреплённой .topbar)
+  function go(){
+    if(!el||!el.getBoundingClientRect)return;
+    var r=el.getBoundingClientRect();
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    var bar=document.querySelector(".topbar");
+    var off=bar?Math.round(bar.getBoundingClientRect().height):0;
+    var top=Math.max(0,Math.round(y+r.top-off-10));
+    try{window.scrollTo({top:top,behavior:"smooth"});}catch(err){window.scrollTo(0,top);}
+  }
+  requestAnimationFrame(function(){requestAnimationFrame(go)});
+}
 function BgGlasDecorate(root){
   const ps=root.querySelectorAll("p");
   for(const p of ps){
@@ -155,12 +169,17 @@ function BgGlasDecorate(root){
       }
       panel.hidden=!open;
       box.setAttribute("aria-expanded",open?"true":"false");
-      if(!open){
+      if(open){BgGlasScrollToTop(box)}
+      else{
         for(const a of panel.querySelectorAll("audio")){try{a.pause()}catch(err){}}
       }
     };
     box.onclick=toggle;
     box.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){toggle(e)}};
+    p.onclick=function(e){
+      if(e.target&&e.target.closest&&e.target.closest("a"))return;
+      toggle(e);
+    };
     panel.addEventListener("click",function(e){
       if(e.target.closest(".bg-glas-close")){toggle(e)}
     });
@@ -223,13 +242,13 @@ export function apply(js) {
   if (em2 < 0) throw new Error('[calendar-icon] не найден компонент Em');
   out = out.slice(0, em2) + HELPER + out.slice(em2);
 
-  // 3. Заменить/добавить хук в Em
+  // 3. Заменить/добавить хук в Em (в актуальном baseline он уже есть)
   const oldHookStart = out.indexOf(OLD_HOOK);
   if (oldHookStart >= 0) {
     const oldHookEnd = out.indexOf('},[e]);', oldHookStart);
     if (oldHookEnd < 0) throw new Error('[calendar-icon] не найден конец прежнего хука');
     out = out.slice(0, oldHookStart) + NEW_HOOK + out.slice(oldHookEnd + '},[e]);'.length);
-  } else {
+  } else if (!out.includes(NEW_HOOK)) {
     const body = out.indexOf(EM_BODY);
     if (body < 0) throw new Error('[calendar-icon] не найдено тело Em');
     const at = body + EM_BODY.length;
