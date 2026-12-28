@@ -332,7 +332,7 @@ test('стартовый экран: икона увеличивается, «Т
 test('стартовый экран: «Тропари дня» → «Рядовое чтение» → «Радио Вера»', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const btn = page.locator('.gospel-dock > .splash-section-btn');
+  const btn = page.locator('.splash-readings > .splash-section-btn');
   await expect(btn).toHaveText('Рядовое чтение');
   const troparyBtn = page.locator('.splash-tropary .splash-section-btn');
   await expect(troparyBtn).toHaveText('Тропари дня');
@@ -342,7 +342,7 @@ test('стартовый экран: «Тропари дня» → «Рядов�
     const y = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().top);
     return {
       tropary: y('.splash-tropary'),
-      readings: y('.gospel-dock > .splash-section-btn'),
+      readings: y('.splash-readings'),
       radio: y('.gospel-caption'),
     };
   });
@@ -365,7 +365,7 @@ test('стартовый экран: «Тропари дня» → «Рядов�
     };
   });
   const stTropary = await btnStyle('.splash-tropary .splash-section-btn');
-  const stReadings = await btnStyle('.gospel-dock > .splash-section-btn');
+  const stReadings = await btnStyle('.splash-readings > .splash-section-btn');
   expect(stTropary.tag).toBe('BUTTON');
   expect(stReadings.tag).toBe('BUTTON');
   expect(stTropary).toEqual(stReadings);
@@ -382,14 +382,16 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   expect(style.radius).toBe('8px');
   expect(style.height).toBe('36px');
 
-  // Заголовок «Рядовое чтение» открывает то же окно, что значок в «Священном писании»
+  // Правило PROJECT_RULES.md: секция раскрывается прямо на странице,
+  // а клик по чтению открывает Библию на нужном отрывке
   await btn.click();
-  const modal = page.locator('.modal-panel[aria-label="Рядовое чтение"]');
-  await expect(modal).toBeVisible();
-  await expect(modal.locator('.modal-head h2')).toHaveText('Рядовое чтение');
-  await expect(modal.locator('.bg-read-ref').first()).toBeVisible({ timeout: 15000 });
-  await modal.locator('.popup-close').click();
-  await expect(modal).toHaveCount(0);
+  const list = page.locator('.splash-readings-body');
+  await expect(list).toBeVisible();
+  await expect(list.locator('.bg-read-ref').first()).toBeVisible({ timeout: 15000 });
+  await list.locator('.bg-read-ref').first().click();
+  const bible = page.locator('.modal-panel[aria-label="Библия"]');
+  await expect(bible).toBeVisible({ timeout: 15000 });
+  await expect(list).toBeHidden();
 });
 
 test('стартовый экран: «Тропари дня» раскрываются по клику, раскрытый тропарь поднимается к верху', async ({ page }) => {
@@ -829,7 +831,7 @@ test.describe('тап по иконкам «Чти» не проваливает
   });
 });
 
-test('над строкой «Глас …» на главной странице «Календарь» показан значок гласа из Октоиха', async ({ page }) => {
+test('значок гласа стоит после списка святых дня, перед «Тропарями дня»', async ({ page }) => {
   await gotoSplash(page);
   await expect(page.locator('.splash-calendar-body')).toBeVisible({ timeout: 20000 });
   const glasLine = page.locator('.splash-calendar-body p', { hasText: /^Глас\s+[1-8]/ });
@@ -842,10 +844,35 @@ test('над строкой «Глас …» на главной страниц�
   await expect(icon).toHaveCount(1);
   await expect(icon.locator('svg')).toHaveCount(1);
   await expect(icon.locator('svg text')).toHaveText(n);
-  const next = await page.evaluate(() =>
-    ((document.querySelector('.splash-calendar-body .bg-glas-icon')?.nextElementSibling?.textContent) || '').replace(/\s+/g, ' ').trim()
-  );
-  expect(next).toBe(txt);
+
+  // Задача 28.12.2026: значок и его панель перенесены в конец блока календаря —
+  // после списка святых, перед раскрывающимся блоком «Тропари дня»
+  const geo = await page.evaluate(() => {
+    const body = document.querySelector('.splash-calendar-body');
+    const cal = body.querySelector('.calendar') || body;
+    const icon = cal.querySelector('.bg-glas-icon');
+    const panel = cal.querySelector('.bg-glas-inline');
+    const line = body.querySelector('p[data-bg-glas]');
+    const tropary = document.querySelector('.splash-tropary');
+    const top = (el) => Math.round(el.getBoundingClientRect().top);
+    return {
+      iconInCal: !!icon && cal.contains(icon),
+      panelInCal: !!panel && cal.contains(panel),
+      afterLine: line && icon
+        ? (icon.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_PRECEDING) !== 0
+        : false,
+      beforeTropary: tropary && icon
+        ? (icon.compareDocumentPosition(tropary) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        : false,
+      yIcon: icon ? top(icon) : -1,
+      yTropary: tropary ? top(tropary) : 1e9,
+    };
+  });
+  expect(geo.iconInCal).toBe(true);
+  expect(geo.panelInCal).toBe(true);
+  expect(geo.afterLine).toBe(true);
+  expect(geo.beforeTropary).toBe(true);
+  expect(geo.yIcon).toBeLessThan(geo.yTropary);
 });
 
 test('значок гласа на главной странице раскрывает 3 аудио и тексты этого гласа', async ({ page }) => {
