@@ -162,3 +162,39 @@ details.lent-year[open]{padding-bottom:6px}
 .rule-desk>.rule-desk-grid{margin-top:0}
 .rule-desk>.rule-desk-rest{margin-top:auto}
 .rule-desk>.rule-desk-bottom{margin-top:0}
+
+/* Икона в начале канонов (покаянный, Богородице, Ангелу Хранителю) — строго по центру */
+.worship-content #post_icon{text-align:center;margin:10px auto 14px}
+.worship-content #post_icon a{display:block;text-align:center}
+.worship-content #post_icon img,.worship-content #post_icon img.aligncenter{
+  display:block;margin:6px auto;max-width:min(280px,80%);height:auto;
+}
+
+/* Стартовый экран: «Тропари дня» → «Рядовое чтение» → «Радио Вера» */
+.splash-readings-btn{
+  display:block;width:100%;max-width:720px;margin:18px auto 4px;padding:6px 10px;
+  border:0;background:none;font-family:Georgia,Times New Roman,serif;
+  color:var(--accent);font-size:18px;text-align:center;cursor:pointer;
+}
+.splash-readings-btn:hover{text-decoration:underline}
+.splash-readings-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Кнопки «Радио Вера» и плеера — в стиле нативного аудиоплеера (.rule-audio audio) */
+.gospel-actions .gospel-btn{
+  min-height:36px;padding:4px 12px;gap:8px;
+  border:1px solid var(--border);border-radius:8px;
+  background:var(--panel);color:var(--text);
+  box-shadow:none;font-size:13px;font-weight:500;
+}
+.gospel-actions .gospel-btn-icon{
+  width:24px;height:24px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);
+}
+.gospel-actions .gospel-btn-icon svg{width:14px;height:14px;fill:currentColor;margin-left:1px}
+.gospel-actions .gospel-btn:active{background:var(--sidebar)}
+.gospel-player .gospel-play{
+  width:44px;height:44px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);
+  box-shadow:none;font-size:18px;
+}
+.gospel-player .gospel-progress input{accent-color:var(--accent)}

@@ -127,7 +127,14 @@ export const patches = [
   {
     name: 'splash-enhance',
     apply: splashEnhance,
-    markers: ['/*NAV82_SPLASH_ENHANCE*/', 'Радио «Вера»', 'Тропари дня'],
+    markers: [
+      '/*NAV82_SPLASH_ENHANCE*/',
+      '/*NAV82_SPLASH_REORDER*/',
+      'Радио «Вера»',
+      'Тропари дня',
+      'className:"splash-readings-btn"',
+      'BgReadingsModal,{data:$,date:e',
+    ],
   },
   {
     name: 'calendar-icon',
@@ -175,6 +182,6 @@ export const patches = [
   {
     name: 'audio-scroll-sync',
     apply: audioScrollSync,
-    markers: ['/*NAV82_AUDIO_SCROLL_SYNC*/', 'BgAudioScrollBind', 'pravilo-fotiy.m4a'],
+    markers: ['/*NAV82_AUDIO_SCROLL_SYNC*/', 'BgAudioScrollBind', 'pravilo-fotiy.m4a', 'kanony-all.mp3'],
   },
 ];

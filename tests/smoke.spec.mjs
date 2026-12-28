@@ -198,8 +198,10 @@ test('«Три канона совмещенные» — совмещённый 
   const full = (await content.textContent()).replace(/[\u0300-\u036f]/g, '');
   expect(full).toContain('Пресвятая Богородице');
   expect(full).toContain('Святый Ангеле');
-  // текст берётся из документа «Три канона.docx», а не с Азбуки
-  expect(full).toContain('Объединенные каноны Спасителю');
+  // текст берётся из документа «Три канона.docx», а не с Азбуки;
+  // общий заголовок «Объединенные каноны…» убран по просьбе
+  expect(full).not.toContain('Объединенные каноны Спасителю');
+  await expect(content.locator('.kanon-title')).toHaveCount(0);
   expect(full).toContain('Канон покаянный, Господу');
   expect(full).toContain('Канон Богородице');
   expect(full).toContain('Канон Ангелу хранителю');
@@ -208,6 +210,67 @@ test('«Три канона совмещенные» — совмещённый 
   expect(full).toContain('Молитва Ангелу хранителю');
   expect(full).toContain('Достойно есть');
   expect(full).not.toContain('Молитвы предначинательные');
+});
+
+test('«Три канона совмещенные» — текст прокручивается синхронно с аудио', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoChita(page);
+  await page.locator('[data-rule-id="prayer"]').click();
+  await page.locator('.folder-panel [data-rule-id="kanony-all"]').click();
+  const content = page.locator('.content-panel');
+  await expect(content.locator('audio[src="/assets/audio/kanony-all.mp3"]')).toHaveCount(1);
+  await page.waitForFunction(() => {
+    const a = document.querySelector('.content-panel audio');
+    const b = document.querySelector('.content-panel .modal-body');
+    return a && isFinite(a.duration) && a.duration > 100 && b && b.scrollHeight - b.clientHeight > 10000;
+  }, { timeout: 20000 });
+
+  const state = () => page.evaluate(() => {
+    const a = document.querySelector('.content-panel audio');
+    const b = document.querySelector('.content-panel .modal-body');
+    const max = b.scrollHeight - b.clientHeight;
+    return { p: a.currentTime / a.duration, ratio: max > 0 ? b.scrollTop / max : 0, paused: a.paused };
+  });
+
+  for (const part of [0.5, 0.75, 0]) {
+    await page.evaluate(async (part) => {
+      const a = document.querySelector('.content-panel audio');
+      a.currentTime = a.duration * part;
+      await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
+    }, part);
+    await expect.poll(async () => (await state()).ratio, { timeout: 5000 }).toBeCloseTo(part, 2);
+  }
+
+  await page.evaluate(async () => {
+    const a = document.querySelector('.content-panel audio');
+    a.currentTime = a.duration * 0.2;
+    await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
+    a.playbackRate = 16;
+    await a.play();
+  });
+  await expect.poll(async () => {
+    const s = await state();
+    return !s.paused && s.p > 0.25 && Math.abs(s.ratio - s.p) < 0.02;
+  }, { timeout: 15000 }).toBe(true);
+  await page.evaluate(() => document.querySelector('.content-panel audio').pause());
+});
+
+test('иконы в трёх канонах отцентрированы по ширине страницы', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoChita(page);
+  await page.locator('[data-rule-id="prayer"]').click();
+  for (const id of ['kanon-pokayannyj', 'kanon-bogorodice', 'kanon-angelu']) {
+    await page.locator(`.folder-panel [data-rule-id="${id}"]`).click();
+    const content = page.locator('.content-panel');
+    await expect(content.locator('#post_icon img')).toBeVisible({ timeout: 30000 });
+    const pos = await content.evaluate((el) => {
+      const r = el.querySelector('#post_icon img').getBoundingClientRect();
+      return { cx: r.x + r.width / 2, viewport: document.documentElement.clientWidth };
+    });
+    expect(Math.abs(pos.cx - pos.viewport / 2)).toBeLessThan(3);
+    await content.locator('.popup-close').click();
+    await page.locator('.folder-panel').waitFor();
+  }
 });
 
 test('«Икона Богородицы…» и полноэкранное изображение по клику', async ({ page }) => {
@@ -245,6 +308,43 @@ test('стартовый экран: икона увеличивается, «Т
   expect(after).toBeGreaterThan(before + 50);
   await icon.click();
   expect(Math.round((await icon.boundingBox()).width)).toBe(Math.round(before));
+});
+
+test('стартовый экран: «Тропари дня» → «Рядовое чтение» → «Радио Вера»', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const btn = page.locator('.splash-readings-btn');
+  await expect(btn).toHaveText('Рядовое чтение');
+  await expect(page.locator('.splash-tropary h3')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.gospel-caption')).toHaveText('Радио «Вера»');
+  const ys = await page.evaluate(() => {
+    const y = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().top);
+    return {
+      tropary: y('.splash-tropary'),
+      readings: y('.splash-readings-btn'),
+      radio: y('.gospel-caption'),
+    };
+  });
+  expect(ys.tropary).toBeLessThan(ys.readings);
+  expect(ys.readings).toBeLessThan(ys.radio);
+
+  // Кнопки «Радио Вера» в стиле нативного аудиоплеера (.rule-audio audio)
+  const style = await page.locator('.gospel-actions .gospel-btn').first().evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, shadow: cs.boxShadow, radius: cs.borderRadius, height: cs.height };
+  });
+  expect(style.shadow).toBe('none');
+  expect(style.radius).toBe('8px');
+  expect(style.height).toBe('36px');
+
+  // Заголовок «Рядовое чтение» открывает то же окно, что значок в «Священном писании»
+  await btn.click();
+  const modal = page.locator('.modal-panel[aria-label="Рядовое чтение"]');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('.modal-head h2')).toHaveText('Рядовое чтение');
+  await expect(modal.locator('.bg-read-ref').first()).toBeVisible({ timeout: 15000 });
+  await modal.locator('.popup-close').click();
+  await expect(modal).toHaveCount(0);
 });
 
 test('стартовый экран: раскрытый тропарь поднимается к верху страницы', async ({ page }) => {
@@ -740,25 +840,41 @@ test('текст «Последование ко Св. Причащению» п
     const a = document.querySelector('.content-panel audio');
     const b = document.querySelector('.content-panel .modal-body');
     const max = b.scrollHeight - b.clientHeight;
-    return { p: a.currentTime / a.duration, ratio: max > 0 ? b.scrollTop / max : 0, scrollTop: b.scrollTop, paused: a.paused };
+    // Первые 6 секунд аудио текст не прокручивается
+    const expected = Math.max(0, Math.min(1, (a.currentTime - 6) / (a.duration - 6)));
+    return {
+      expected,
+      cur: a.currentTime,
+      ratio: max > 0 ? b.scrollTop / max : 0,
+      scrollTop: b.scrollTop,
+      paused: a.paused,
+    };
   });
+  const duration = await page.evaluate(() => document.querySelector('.content-panel audio').duration);
+  const seek = (time) => page.evaluate(async (time) => {
+    const a = document.querySelector('.content-panel audio');
+    a.currentTime = time;
+    await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
+  }, time);
 
-  // Перемотка аудио сразу переводит текст в соответствующее место (0 → 50% → 75% → 0)
+  // Задержка 6 секунд после включения аудио: текст остаётся в самом начале
+  await seek(3);
+  expect((await state()).scrollTop).toBe(0);
+  await page.evaluate(() => document.querySelector('.content-panel audio').play());
+  await page.waitForTimeout(900);
+  const early = await state();
+  expect(early.cur).toBeLessThan(6);
+  expect(early.scrollTop).toBe(0);
+  await page.evaluate(() => document.querySelector('.content-panel audio').pause());
+
+  // Перемотка после задержки сразу переводит текст в соответствующее место (50% → 75% → 0)
   for (const part of [0.5, 0.75, 0]) {
-    await page.evaluate(async (part) => {
-      const a = document.querySelector('.content-panel audio');
-      a.currentTime = a.duration * part;
-      await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
-    }, part);
+    await seek(6 + (duration - 6) * part);
     await expect.poll(async () => (await state()).ratio, { timeout: 5000 }).toBeCloseTo(part, 2);
   }
 
   // При воспроизведении текст едет вместе с аудио
-  await page.evaluate(async () => {
-    const a = document.querySelector('.content-panel audio');
-    a.currentTime = a.duration * 0.2;
-    await new Promise((r) => a.addEventListener('seeked', r, { once: true }));
-  });
+  await seek(6 + (duration - 6) * 0.2);
   await expect.poll(async () => (await state()).ratio, { timeout: 5000 }).toBeCloseTo(0.2, 2);
   await page.evaluate(async () => {
     const a = document.querySelector('.content-panel audio');
@@ -769,10 +885,10 @@ test('текст «Последование ко Св. Причащению» п
   // ждём реального продвижения, а не фиксированной паузы в 1 секунду
   await expect.poll(async () => {
     const s = await state();
-    return !s.paused && s.ratio > 0.21 && Math.abs(s.ratio - s.p) < 0.02;
+    return !s.paused && s.ratio > 0.21 && Math.abs(s.ratio - s.expected) < 0.02;
   }, { timeout: 15000 }).toBe(true);
   const playing = await state();
-  expect(playing.p).toBeGreaterThan(0.2);
+  expect(playing.expected).toBeGreaterThan(0.2);
 
   // На паузе текст остаётся на месте
   await page.evaluate(() => document.querySelector('.content-panel audio').pause());
@@ -786,7 +902,7 @@ test('текст «Последование ко Св. Причащению» п
   await page.evaluate(() => document.querySelector('.content-panel audio').play());
   await expect.poll(async () => {
     const s = await state();
-    return s.scrollTop > paused.scrollTop && Math.abs(s.ratio - s.p) < 0.02;
+    return s.scrollTop > paused.scrollTop && Math.abs(s.ratio - s.expected) < 0.02;
   }, { timeout: 15000 }).toBe(true);
   const resumed = await state();
   expect(resumed.paused).toBe(false);
