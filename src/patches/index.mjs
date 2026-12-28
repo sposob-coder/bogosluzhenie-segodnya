@@ -167,6 +167,8 @@ export const patches = [
       '__bgSetSt',
       'rule-desk-bottom',
       'bogosluzheniya_rule_order_v2',
+      'onPointerDown:i=>n(i,e.id,!1)',
+      'G&&(b.kind==="folder"?u(F):I(F))',
       'b==="tropary"?r("Тропарь дня",(e&&e.troparyHtml)',
     ],
   },

@@ -71,6 +71,23 @@ const STATE_TO =
 const ONDOWN_FROM = 'b.kind==="folder"?u(F):(u(null),I(F))';
 const ONDOWN_TO = 'b.kind==="folder"?u(F):I(F)';
 
+// --- 3b. Короткий тап не «проваливается» в соседнюю иконку ----------------
+// Причина: onPointerDown активировал иконку до завершения тапа, папка
+// раскрывалась под пальцем (анимация .bgSheetUp), и pointerup/click приходили
+// уже на следующую иконку. Теперь pointerdown только отслеживает свайп/перестановку,
+// а активация остаётся на click (см. onClick в BgRuleIcon).
+const ICON_DOWN_FROM = 'onPointerDown:i=>n(i,e.id),onClick:i=>{window.__bgDragMoved||n(i,e.id,!0)}';
+const ICON_DOWN_TO = 'onPointerDown:i=>n(i,e.id,!1),onClick:i=>{window.__bgDragMoved||n(i,e.id,!0)}';
+
+// --- 3c. Иконки внутри папки тоже активируются по click, а не по pointerdown --
+// В панели папки onDown свой и раньше сразу открывал канон/раздел на pointerdown:
+// панель перестраивалась под пальцем, pointerup/click попадал уже на соседнюю
+// иконку (например, вместо «Великого канона» открывался канон Андрея Критского).
+const FOLDER_DOWN_FROM =
+  'onDown:(A,F,G)=>{A&&A.stopPropagation&&A.stopPropagation(),b.kind==="folder"?u(F):I(F)}';
+const FOLDER_DOWN_TO =
+  'onDown:(A,F,G)=>{A&&A.stopPropagation&&A.stopPropagation(),G&&(b.kind==="folder"?u(F):I(F))}';
+
 // --- 4. «Тропарь дня» свёрнут, как и остальные блоки -----------------------
 const TROPARY_FROM =
   'b==="tropary"?r("Тропарь дня",BgOpenFirst((e&&e.troparyHtml)||"<p>Нет данных</p>"),null):';
@@ -106,6 +123,12 @@ export function apply(js) {
   // 3. Стек папок
   js = replaceOnce(js, STATE_FROM, STATE_TO, 'состояние BgRulePage');
   js = replaceOnce(js, ONDOWN_FROM, ONDOWN_TO, 'onDown действия');
+
+  // 3b. Активация иконки по click, а не по pointerdown
+  js = replaceOnce(js, ICON_DOWN_FROM, ICON_DOWN_TO, 'тап по иконке');
+
+  // 3c. Иконки внутри папки — тоже по click
+  js = replaceOnce(js, FOLDER_DOWN_FROM, FOLDER_DOWN_TO, 'тап по иконке в папке');
 
   // 4. «Тропарь дня» открывается свёрнутым
   js = replaceOnce(js, TROPARY_FROM, TROPARY_TO, 'свёрнутый тропарь дня');

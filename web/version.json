@@ -1,6 +1,6 @@
 {
-  "version": "2.0.22",
+  "version": "2.0.23",
   "released": "2026-12-28",
-  "notes": "Календарь: раскрытый глас подтягивается к верху; «Тропари дня» свёрнуты под кнопкой; «Тропари дня» и «Рядовое чтение» в одном стиле кнопок",
+  "notes": "Чти: короткий тап по иконке больше не открывает соседнюю иконку",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }

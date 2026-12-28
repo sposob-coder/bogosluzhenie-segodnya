@@ -2,9 +2,20 @@ import { test, expect } from '@playwright/test';
 import { OK_GLASY } from '../src/patches/oktoih-data.mjs';
 import { OK_STIHIRY } from '../src/patches/oktoih-stihiry-data.mjs';
 
-/** Перейти на экран «Чти» (сетка иконок). */
-async function gotoChita(page) {
+/** Дата с заведомо заполненными данными azbyka (тесты не зависят от «сегодня»:
+ *  для текущего дня azbyka иногда отдаёт пустую страницу вечерни). */
+const TEST_DATE = '2026-12-27';
+
+/** Открыть стартовый экран «Календарь» и выбрать дату с данными календаря. */
+async function gotoSplash(page, iso = TEST_DATE) {
   await page.goto('/');
+  await page.locator('input[type="date"]').fill(iso);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.splash-calendar-body p', { hasText: /^Глас\s+[1-8]/ })).toHaveCount(1, { timeout: 30000 });
+}
+
+/** Перейти на экран «Чти» с текущей страницы (без перезагрузки). */
+async function gotoChitaHere(page) {
   for (let i = 0; i < 4; i++) {
     const title = (await page.locator('.topbar-title').textContent().catch(() => '')) || '';
     if (title.trim() === 'Чти') return;
@@ -20,6 +31,12 @@ async function gotoChita(page) {
     await page.waitForTimeout(400);
   }
   await expect(page.locator('.topbar-title')).toHaveText('Чти');
+}
+
+/** Перейти на экран «Чти» (сетка иконок). */
+async function gotoChita(page) {
+  await page.goto('/');
+  await gotoChitaHere(page);
 }
 
 /** Перейти на экран «Последование богослужения». */
@@ -291,7 +308,7 @@ test('«Икона Богородицы…» и полноэкранное из�
 });
 
 test('стартовый экран: икона увеличивается, «Тропари дня» закрыты', async ({ page }) => {
-  await page.goto('/');
+  await gotoSplash(page);
   await expect(page.locator('.gospel-caption')).toHaveText('Радио «Вера»');
   await expect(page.locator('.gospel-actions .gospel-btn span:last-child')).toHaveText([
     'Календарь дня',
@@ -377,7 +394,7 @@ test('стартовый экран: «Тропари дня» → «Рядов�
 
 test('стартовый экран: «Тропари дня» раскрываются по клику, раскрытый тропарь поднимается к верху', async ({ page }) => {
   await page.setViewportSize({ width: 400, height: 600 });
-  await page.goto('/');
+  await gotoSplash(page);
   const sectionBtn = page.locator('.splash-tropary .splash-section-btn');
   const body = page.locator('.splash-tropary-body');
   await expect(sectionBtn).toBeVisible({ timeout: 15000 });
@@ -721,7 +738,8 @@ test('раздел «Октоих»: время пения и восемь гл�
 });
 
 test('«Тропарь дня» открывается свёрнутым, как остальные блоки', async ({ page }) => {
-  await gotoChita(page);
+  await gotoSplash(page);
+  await gotoChitaHere(page);
   await page.locator('[data-rule-id="tropary"]').click();
   const content = page.locator('.content-panel');
   await expect(content).toContainText('Тропари и кондаки дня');
@@ -790,8 +808,29 @@ test.describe('круглый крест закрывает с первого б
   });
 });
 
+test.describe('тап по иконкам «Чти» не проваливается в соседнюю', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('тап по папке открывает её, тап по канону внутри папки открывает именно его', async ({ page }) => {
+    await gotoChita(page);
+
+    // Папка раскрывается по тапу, палец не «проваливается» в иконку под ним
+    await page.locator('[data-rule-id="velikiy-post"]').tap();
+    const folder = page.locator('.folder-panel');
+    await expect(folder).toBeVisible();
+    await expect(folder).toHaveAttribute('aria-label', 'Великий пост');
+
+    // Внутри папки тап открывает выбранный канон, а не соседний
+    await folder.locator('[data-rule-id="vp-kanon"]').tap();
+    const kanon = page.locator('.modal-panel[aria-label="Канон Андрея Критского"]');
+    await expect(kanon).toBeVisible({ timeout: 20000 });
+    await expect(kanon.locator('.modal-head h2')).toHaveText('Канон Андрея Критского');
+    await expect(page.locator('.modal-panel[aria-label="Великий канон · вторник 1-й седмицы"]')).toHaveCount(0);
+  });
+});
+
 test('над строкой «Глас …» на главной странице «Календарь» показан значок гласа из Октоиха', async ({ page }) => {
-  await page.goto('/');
+  await gotoSplash(page);
   await expect(page.locator('.splash-calendar-body')).toBeVisible({ timeout: 20000 });
   const glasLine = page.locator('.splash-calendar-body p', { hasText: /^Глас\s+[1-8]/ });
   await expect(glasLine).toHaveCount(1);
@@ -811,7 +850,7 @@ test('над строкой «Глас …» на главной страниц�
 
 test('значок гласа на главной странице раскрывает 3 аудио и тексты этого гласа', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await gotoSplash(page);
   const body = page.locator('.splash-calendar-body');
   await expect(body).toBeVisible({ timeout: 20000 });
   const glasLine = body.locator('p', { hasText: /^Глас\s+[1-8]/ });
@@ -861,7 +900,7 @@ test('значок гласа на главной странице раскры�
 
 test('раскрытый «Глас №…» подтягивается к верху страницы', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await gotoSplash(page);
   const body = page.locator('.splash-calendar-body');
   await expect(body).toBeVisible({ timeout: 20000 });
   const glasLine = body.locator('p', { hasText: /^Глас\s+[1-8]/ });
