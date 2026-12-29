@@ -13,11 +13,17 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:3100',
-    channel: 'chrome',
+    
     headless: true,
     // Smoke-тесты проверяют сетевые ответы (в том числе version.json).
     // Service worker перехватывает их и маскирует запросы для page.route.
     serviceWorkers: 'block',
+    // В CI используется системный Chrome (steps не ставят браузеры Playwright).
+    // PW_NO_CHROME=1 — взять встроенный chromium (локальные проверки без Chrome).
+    channel: process.env.PW_NO_CHROME ? undefined : 'chrome',
+    // Картинки azbyka.ru в локальных средах идут через перезаписывающий
+    // сертификат; в CI безразлично. Без этого падают проверки иконок.
+    ignoreHTTPSErrors: true,
     viewport: { width: 1200, height: 900 },
     trace: 'retain-on-failure',
   },

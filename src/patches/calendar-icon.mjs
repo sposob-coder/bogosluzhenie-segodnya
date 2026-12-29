@@ -158,8 +158,10 @@ function BgGlasDecorate(root){
     const panel=document.createElement("div");
     panel.className="bg-glas-inline";
     panel.hidden=true;
-    p.insertAdjacentElement("beforebegin",box);
-    p.insertAdjacentElement("afterend",panel);
+    // Значок и карточку гласа переносим в конец блока календаря:
+    // после списка святых, перед секциями «Тропари дня» и «Рядовое чтение».
+    const host=root;
+    host.appendChild(box);host.appendChild(panel);
     const toggle=e=>{
       if(e){e.preventDefault();e.stopPropagation()}
       const open=panel.hidden;

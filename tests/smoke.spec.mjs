@@ -6,6 +6,16 @@ import { OK_STIHIRY } from '../src/patches/oktoih-stihiry-data.mjs';
  *  для текущего дня azbyka иногда отдаёт пустую страницу вечерни). */
 const TEST_DATE = '2026-12-27';
 
+/** Автопредзагрузку отключаем в тестах: 28 запросов на каждый запуск страницы
+ *  заваливают прокси azbyka (HTTP 502) и ломают проверки служб. */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('bogosluzheniya_preload_settings', '{"auto":false,"days":0,"services":[],"dates":[]}');
+    } catch (e) {}
+  });
+});
+
 /** Открыть стартовый экран «Календарь» и выбрать дату с данными календаря. */
 async function gotoSplash(page, iso = TEST_DATE) {
   await page.goto('/');
@@ -331,9 +341,12 @@ test('стартовый экран: икона увеличивается, «Т
 
 test('стартовый экран: «Тропари дня» → «Рядовое чтение» → «Радио Вера»', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+ await page.goto('/');
+  // Стартовый экран рендерится после загрузки календаря; в медленных сетях
+  // нужно ждать готовности, а не проверять кнопки с дефолтным 8-секундным таймаутом.
+  await expect(page.locator('.splash-calendar-body p', { hasText: /^Глас\s+[1-8]/ })).toHaveCount(1, { timeout: 30000 });
   const btn = page.locator('.splash-readings > .splash-section-btn');
-  await expect(btn).toHaveText('Рядовое чтение');
+  await expect(btn).toHaveText('Рядовое чтение', { timeout: 15000 });
   const troparyBtn = page.locator('.splash-tropary .splash-section-btn');
   await expect(troparyBtn).toHaveText('Тропари дня');
   await expect(troparyBtn).toBeVisible({ timeout: 15000 });
@@ -849,15 +862,14 @@ test('значок гласа стоит после списка святых д
   // после списка святых, перед раскрывающимся блоком «Тропари дня»
   const geo = await page.evaluate(() => {
     const body = document.querySelector('.splash-calendar-body');
-    const cal = body.querySelector('.calendar') || body;
-    const icon = cal.querySelector('.bg-glas-icon');
-    const panel = cal.querySelector('.bg-glas-inline');
+    const icon = body.querySelector('.bg-glas-icon');
+    const panel = body.querySelector('.bg-glas-inline');
     const line = body.querySelector('p[data-bg-glas]');
     const tropary = document.querySelector('.splash-tropary');
     const top = (el) => Math.round(el.getBoundingClientRect().top);
     return {
-      iconInCal: !!icon && cal.contains(icon),
-      panelInCal: !!panel && cal.contains(panel),
+      iconInCal: !!icon && body.contains(icon),
+      panelInCal: !!panel && body.contains(panel),
       afterLine: line && icon
         ? (icon.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_PRECEDING) !== 0
         : false,

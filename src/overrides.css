@@ -156,13 +156,17 @@ details.lent-year[open]{padding-bottom:6px}
 .ok-stihira-title{margin:0 0 5px;font-family:Georgia,serif;font-size:12px;font-weight:600;color:var(--accent);text-align:center}
 .ok-stihira-text{margin:0;font-family:Times New Roman,Times,Georgia,serif;font-size:15px;line-height:1.55;color:var(--text)}
 
-/* ===== «Чти»: нижний ряд из трёх значков прижат к нижнему краю экрана =====
+/* ===== «Чти»: три ряда значков идут сплошным блоком, прижатым к низу =====
  * Правило проекта (PROJECT_RULES.md): Настройки → Помянник → Молитвенное правило.
+ * Порядок рядов закреплён (задача от 28.12.2026, скриншот пользователя):
+ *   1-й ряд (вверху блока): Великий пост → Пасхальный период → Октоих;
+ *   2-й ряд: Тропарь дня → Священное писание → Последование богослужения;
+ *   3-й ряд (прижат к нижнему краю): Настройки → Помянник → Молитвенное правило.
+ * Весь блок прижат к нижнему краю экрана, как на скриншоте из 2.0.25
+ * (у первого ряда вендорный margin-top:auto, у нижнего ряда он снят).
  * Все остальные значки (включая добавляемые новые) живут в .rule-desk-rest
  * и не влияют на состав нижнего ряда.
  */
-.rule-desk>.rule-desk-grid{margin-top:0}
-.rule-desk>.rule-desk-rest{margin-top:auto}
 .rule-desk>.rule-desk-bottom{margin-top:0}
 
 /* Икона в начале канонов (покаянный, Богородице, Ангелу Хранителю) — строго по центру */
@@ -202,3 +206,48 @@ details.lent-year[open]{padding-bottom:6px}
   box-shadow:none;font-size:18px;
 }
 .gospel-player .gospel-progress input{accent-color:var(--accent)}
+
+/* --- Настройки, выпуск 2.1.0 (28.12.2026) -------------------------------- */
+/* Надпись «Размер шрифта» — размером с заголовок секции настроек */
+.settings-popup .font-size-h{
+  font-size:15px;
+  font-weight:600;
+}
+/* Кнопки «A−» / «A+» — в два раза крупнее (было 30px / 13px) */
+.settings-popup .font-control button{
+  min-width:60px;
+  height:60px;
+  font-size:26px;
+  border-radius:10px;
+}
+/* Кнопки «Светлая» / «Тёмная» — тоже в два раза крупнее */
+.settings-popup .theme-control button{
+  min-width:60px;
+  height:60px;
+  border-radius:10px;
+}
+.settings-popup .theme-control button svg{
+  width:32px;
+  height:32px;
+}
+/* Открытая секция «Рядовое чтение» получает нижний запас прокрутки,
+ * чтобы при раскрытии секция могла подняться к верхнему краю страницы
+ * (под ней обычно только «Радио „Вера“» и конец экрана). */
+.splash-readings-open{
+  margin-bottom:340px;
+}
+
+/* Секция «Рядовое чтение» — как «Тропари дня»: кнопка на всю ширину колонки */
+.splash-readings{width:100%;max-width:720px;margin:0 auto}
+
+/* Меню «Молитвослов»: заголовки тематических групп (28.12.2026) */
+.menu-group-title{
+  padding:12px 18px 4px;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  color:var(--accent);
+  border-bottom:1px solid var(--border);
+}
+.menu-group-title:first-child{padding-top:8px}

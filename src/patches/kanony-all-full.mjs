@@ -25,7 +25,13 @@ const GOOD_DECL =
   '__html=__isAll&&typeof n==="string"?n.replace(/class="gprayer"/g,\'class="bg-kanon-text"\')' +
   ':n,r=new DOMParser().parseFromString(__html,"text/html")';
 
+// Финальная форма (baseline уже собран с этим патчем): объявления загрузки
+// нет вовсе — функции просто склеены. Ничего не делаем.
+const GOOD_HEAD =
+  'async function fm(e){/*KANONY_ALL_FULL*//*KANONY_ALL_DIRECT*/if(e===am["pa-chasy"]';
+
 export function apply(js) {
+  if (js.includes(GOOD_HEAD) && !js.includes(DECL_START)) return js;
   if (js.includes(OLD_START)) {
     const i = js.indexOf(OLD_START);
     const j = js.indexOf(PLAIN_TAIL, i);

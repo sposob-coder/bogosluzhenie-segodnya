@@ -43,6 +43,12 @@ export function apply(js) {
   if (!out.includes(MARKER)) {
     out = out.replace(OLD_PROXY, NEW_PROXY);
   }
+  // Если в Dd уже встроен fallback «пустой страницы» (azbyka-empty-fallback
+  // вставляет свой код внутрь Dd), не пересобираем Dd заново — иначе сотрём
+  // вставку (патчи применяются по порядку, этот — раньше).
+  if (out.includes('if(t.ok){const __bgH=await t.text();if(!BgPageEmpty(__bgH))return __bgH;')) {
+    return out;
+  }
   const i = out.indexOf(DD_START);
   const j = out.indexOf(DD_END, i);
   if (i < 0 || j < 0) {

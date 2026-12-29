@@ -2,13 +2,11 @@
  * Стартовый экран «Календарь»:
  *  - клик по иконе дня увеличивает её на всю ширину страницы (повторный клик
  *    возвращает обычный размер);
- *  - «Аудио Радио Вера» → «Радио „Вера“»;
- *  - кнопки прослушивания без «— слушать»;
- *  - «Тропари дня» подняты выше блока «Радио „Вера“» и свёрнуты под
- *    кнопкой-заголовком, которая раскрывает список тропарей по нажатию;
- *  - между ними — кнопка-заголовок «Рядовое чтение» в том же стиле, открывающая
- *    то же окно BgReadingsModal, что и значок «Рядовое чтение» в группе
- *    «Священное писание»;
+ *  - «Аудио Радио Вера» → «Радио „Вера“», кнопки прослушивания без «— слушать»;
+ *  - «Тропари дня» и «Рядовое чтение» — раскрывающиеся секции прямо на
+ *    странице (без модалок): кнопка-заголовок + тело, при раскрытии секция
+ *    подтягивается к верхнему краю страницы (см. src/patches/tropary-top.mjs);
+ *    по клику на ссылку чтения открывается окно Библии;
  *  - кнопки «Радио „Вера“» оформлены в стиле нативного аудиоплеера
  *    (см. src/overrides.css).
  * Идемпотентен.
@@ -29,8 +27,19 @@ const EM_HEAD =
 // onReadings добавляем перед onAudioClose, чтобы не ломать якорь
 // calendar-icon.mjs ('onAudioClose:d}){')
 const EM_HEAD_NEW =
-  'function Em({data:e,loading:t,error:er,date:r,onDateChange:l,onToday:i,onPrevDay:s,onNextDay:a,onAudio:u,audioKind:c,onReadings:rd,onAudioClose:d}){' +
-  'const[trOpen,trSet]=S.useState(!1);';
+  'function Em({data:e,loading:t,error:er,date:r,onDateChange:l,onToday:i,onPrevDay:s,onNextDay:a,onAudio:u,audioKind:c,onReadings:rd,onOpenBible:ob,onAudioClose:d}){' +
+  'const[trOpen,trSet]=S.useState(!1),' +
+  '[rdOpen,rdSet]=S.useState(!1),' +
+  '[rdHtml,rdSetHtml]=S.useState("");' +
+  'S.useEffect(()=>{if(!rdOpen)return;let dead=!1;' +
+  'const done=h=>{if(!dead)rdSetHtml(h)};' +
+  'const g=BgReadingGroups(e&&e.readingsHtml);' +
+  'if(g.length){done(BgSplashReadingsBuild(g))}' +
+  'else{Yi({date:r,service:"liturgy",size:"full",laity:!1}).then(o=>{' +
+  'const h=BgReadingGroups((o&&o.readingsHtml)||"");' +
+  'done(h.length?BgSplashReadingsBuild(h):\'<p class="menu-hint">На этот день чтений нет.</p>\')' +
+  '}).catch(()=>{done(\'<p class="menu-hint">На этот день чтений нет.</p>\')})}' +
+  'return()=>{dead=!0}},[rdOpen,e,r]);';
 
 const DOCK =
   'o.jsxs("div",{className:"gospel-dock",children:[' +
@@ -52,7 +61,13 @@ const DOCK_NEW =
   'onClick:()=>trSet(!trOpen),children:"Тропари дня"}),' +
   'o.jsx("div",{className:"splash-tropary-body",hidden:!trOpen,' +
   'dangerouslySetInnerHTML:{__html:e.troparyHtml}})]}):null,' +
-  'o.jsx("button",{type:"button",className:"splash-section-btn",onClick:()=>rd&&rd(),children:"Рядовое чтение"}),' +
+  'o.jsxs("div",{className:rdOpen?"splash-readings splash-readings-open":"splash-readings",children:[' +
+  'o.jsx("button",{type:"button",className:"splash-section-btn","aria-expanded":rdOpen?"true":"false",' +
+  'onClick:()=>rdSet(!rdOpen),children:"Рядовое чтение"}),' +
+  'rdOpen?o.jsx("div",{className:"splash-readings-body",' +
+  'onClick:ev=>{const b=ev.target.closest&&ev.target.closest(".bg-read-ref");' +
+  'b&&b.dataset&&b.dataset.ref&&(rdSet(!1),ob(b.dataset.ref))},' +
+  'dangerouslySetInnerHTML:{__html:rdHtml}}):null]}),' +
   'o.jsx("p",{className:"gospel-caption",children:"Радио «Вера»"}),' +
   'o.jsxs("div",{className:"gospel-actions",children:[' +
   'playBtn("calendar","Календарь дня","Календарь дня"),' +
@@ -66,7 +81,8 @@ const APP_STATE_NEW =
 
 const EM_PROPS = 'o.jsx(Em,{data:$,loading:v&&!j,';
 const EM_PROPS_NEW =
-  'o.jsx(Em,{data:$,loading:v&&!j,onReadings:()=>BgSplashReadingsSet(!0),';
+  'o.jsx(Em,{data:$,loading:v&&!j,onReadings:()=>BgSplashReadingsSet(!0),' +
+  'onOpenBible:_=>{$r({open:!0,ref:_})},';
 
 const BIBLE_MODAL =
   'o.jsx(Um,{open:Wo.open,initialRef:Wo.ref,fontSizePx:y,onClose:()=>$r({open:!1,ref:""})}),';
@@ -75,6 +91,27 @@ const BIBLE_MODAL_NEW =
   'onRef:_=>{BgSplashReadingsSet(!1),$r({open:!0,ref:_})},' +
   'onClose:()=>BgSplashReadingsSet(!1)}):null,' +
   BIBLE_MODAL;
+
+// Секция «Рядовое чтение» строит такой же список ссылок, как окно чтений:
+// группы, литургия, кнопки-ссылки .bg-read-ref (data-ref="Лит. Ин 10:1-9").
+const BUILD_ANCHOR = 'function BgReadingsModal(';
+const BUILD_CODE =
+  'function BgSplashEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;")' +
+  '.replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}' +
+  'function BgSplashReadingsBuild(g){' +
+  'if(!g||!g.length)return"";' +
+  'let h="";' +
+  'for(const s of g){' +
+  'h+=\'<div class="bg-read-group"><div class="bg-read-title">\'+BgSplashEsc(s.title)+\'</div>\';' +
+  'if(s.liturgy)h+=\'<div class="bg-read-liturgy">\'+BgSplashEsc(s.liturgy)+\'</div>\';' +
+  'h+=\'<div class="bg-read-refs">\'+s.refs.map(c=>' +
+  '\'<button type="button" class="bg-read-ref" data-ref="\'+BgSplashEsc(c.ref)+\'">\'' +
+  '+\'<span class="bg-read-ref-label">\'+BgSplashEsc(c.label)+\'</span>\'' +
+  '+(c.place||c.kind?\'<span class="bg-read-ref-where">\'+BgSplashEsc([c.place,c.kind].filter(Boolean).join(" · "))+\'</span>\':"")' +
+  '+\'</button>\').join("")+\'</div></div>\';' +
+  '}' +
+  'return h;}' +
+  BUILD_ANCHOR;
 
 export function apply(js) {
   if (js.includes(REORDER)) return js;
@@ -110,7 +147,7 @@ export function apply(js) {
       .replace(PLAYER, PLAYER_NEW);
   }
 
-  for (const needle of [EM_HEAD, DOCK, APP_STATE, EM_PROPS, BIBLE_MODAL]) {
+  for (const needle of [EM_HEAD, DOCK, APP_STATE, EM_PROPS, BIBLE_MODAL, BUILD_ANCHOR]) {
     if (!js.includes(needle)) {
       throw new Error('[splash-enhance] не найден участок: ' + needle.slice(0, 70));
     }
@@ -120,5 +157,6 @@ export function apply(js) {
     .replace(DOCK, DOCK_NEW)
     .replace(APP_STATE, APP_STATE_NEW)
     .replace(EM_PROPS, EM_PROPS_NEW)
-    .replace(BIBLE_MODAL, BIBLE_MODAL_NEW);
+    .replace(BIBLE_MODAL, BIBLE_MODAL_NEW)
+    .replace(BUILD_ANCHOR, BUILD_CODE);
 }

@@ -24,6 +24,9 @@ import { apply as pascha } from './pascha.mjs';
 import { apply as oktoih } from './oktoih.mjs';
 import { apply as audioScrollSync } from './audio-scroll-sync.mjs';
 import { apply as azbykaEmptyFallback } from './azbyka-empty-fallback.mjs';
+import { apply as prayerRows } from './prayer-rows.mjs';
+import { apply as menuPrayersGroups } from './menu-prayers-groups.mjs';
+import { apply as settingsSimplify } from './settings-simplify.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -74,6 +77,16 @@ export const patches = [
     name: 'nested-folders',
     apply: nestedFolders,
     markers: ['b.kind==="folder"?u(F)', 'acc.concat(b.items||[])'],
+  },
+  {
+    name: 'prayer-rows',
+    apply: prayerRows,
+    markers: ['"lbl":"Ангелу Хранителю"},{"id":"kanony-all"', '"lbl":"Три канона совмещенные"},{"id":"communion"'],
+  },
+  {
+    name: 'menu-prayers-groups',
+    apply: menuPrayersGroups,
+    markers: ['/*NAV82_PRAYERS_GROUPS*/', 'className:"menu-group-title"'],
   },
   {
     name: 'menu-close',
@@ -136,6 +149,7 @@ export const patches = [
       'className:"splash-section-btn"',
       'className:"splash-tropary-body",hidden:!trOpen',
       'BgReadingsModal,{data:$,date:e',
+      'splash-readings-open',
     ],
   },
   {
@@ -192,5 +206,17 @@ export const patches = [
     name: 'azbyka-empty-fallback',
     apply: azbykaEmptyFallback,
     markers: ['/*NAV82_AZBYKA_EMPTY_FALLBACK*/', 'BgPageEmpty', 'BgShortUrl', 'size=short'],
+  },
+  {
+    name: 'settings-simplify',
+    apply: settingsSimplify,
+    markers: [
+      '/*NAV82_SETTINGS_SIMPLIFY*/',
+      'children:"Данные храма"',
+      'children:"Данные сохраняются на телефоне и подставляются в текст службы"',
+      'font-size-h',
+      'Ur=S.useCallback(async(_={auto:!0,days:1,services:Mm.slice(),dates:[]})',
+      'Qo=S.useRef(!1);',
+    ],
   },
 ];

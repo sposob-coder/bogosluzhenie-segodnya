@@ -19,7 +19,10 @@ const BODY_TO =
   '(y.items||[]).map(b=>o.jsx(BgRuleIcon,{item:b.kind==="folder"?b:Object.assign({},b,{kind:"action"}),onDown:(A,F,G)=>{A&&A.stopPropagation&&A.stopPropagation(),b.kind==="folder"?u(F):(u(null),I(F))}},b.id))';
 
 export function apply(js) {
-  if (js.includes(LOOKUP_TO)) return js; // уже применено
+  // В собранном baseline замена уже стоит (возможно, расширенная трёхэтажная
+  // версия с дополнительным поиском во вложенных папках) — считаем применённым.
+  if (js.includes(LOOKUP_TO.slice(0, -3))) return js;
+  if (js.includes('||BgRuleTop.reduce((acc,b)=>acc.concat(...(b.items||[]).map(x=>x.items||[])),[])')) return js;
   if (!js.includes(LOOKUP_FROM)) {
     throw new Error('[nested-folders] не найдена строка поиска открытой папки');
   }
