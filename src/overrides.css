@@ -87,11 +87,10 @@
 /* икона Богородицы по клику — на всю ширину страницы */
 .feast-lightbox{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:#0d0b09f2;cursor:zoom-out;padding:0}
 .feast-lightbox img{display:block;width:100%;max-width:100%;height:auto;max-height:100vh;object-fit:contain;background:#fff}
-/* Значок гласа (1–8) из «Октоиха» над строкой «Глас …» на календаре:
- * клик раскрывает встроенную карточку с тремя аудио и текстами гласа */
-.bg-glas-icon{display:flex;justify-content:center;margin:2px 0 6px;cursor:pointer;border-radius:10px;transition:background .15s ease}
-.bg-glas-icon:hover,.bg-glas-icon[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.bg-glas-icon:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Кнопка «Глас недели N» на календаре — в стиле кнопок-секций
+ * (.splash-section-btn, задача 30.12.2026). Дополнительно — только стиль
+ * раскрытого состояния; hover/focus дают общие правила .splash-section-btn. */
+.bg-glas-btn[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:var(--accent)}
 .bg-glas-icon svg{display:block;width:44px;height:44px}
 .bg-glas-inline{margin:10px 0 14px;text-align:left}
 .bg-glas-inline[hidden]{display:none}
@@ -179,7 +178,7 @@ details.lent-year[open]{padding-bottom:6px}
 /* Стартовый экран: «Тропари дня» → «Рядовое чтение» → «Радио Вера».
  * Обе надписи — кнопки одного стиля: прямоугольные со скруглёнными углами */
 .splash-section-btn{
-  display:block;width:100%;max-width:720px;margin:18px auto 4px;padding:10px 16px;
+  display:block;width:100%;max-width:720px;margin:0 auto;padding:10px 16px;
   border:1px solid var(--border);border-radius:10px;background:var(--panel);
   font-family:Georgia,Times New Roman,serif;color:var(--accent);
   font-size:18px;text-align:center;cursor:pointer;
@@ -187,12 +186,23 @@ details.lent-year[open]{padding-bottom:6px}
 .splash-section-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
 .splash-section-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+/* Задача 2 (30.12.2026): единый вертикальный шаг 14px между секциями.
+ * Внешние отступы кнопок обнулены — расстояние задаёт один механизм:
+ * gap флекс-контейнера .gospel-dock и его внутренние паддинги. */
+.gospel-dock{gap:14px;padding-top:14px}
+.gospel-caption{margin:0}
+@media (max-width:880px){
+  .splash-calendar{padding-bottom:0}
+}
+
 /* Кнопки «Радио Вера» и плеера — в стиле нативного аудиоплеера (.rule-audio audio) */
+.gospel-actions{display:flex;flex-direction:column;align-items:stretch}
 .gospel-actions .gospel-btn{
-  min-height:36px;padding:4px 12px;gap:8px;
-  border:1px solid var(--border);border-radius:8px;
-  background:var(--panel);color:var(--text);
-  box-shadow:none;font-size:13px;font-weight:500;
+  width:100%;min-height:46px;padding:10px 16px;gap:10px;
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--panel);color:var(--accent);
+  font-family:Georgia,Times New Roman,serif;
+  box-shadow:none;font-size:18px;font-weight:400;
 }
 .gospel-actions .gospel-btn-icon{
   width:24px;height:24px;border:1px solid var(--border);
@@ -251,3 +261,13 @@ details.lent-year[open]{padding-bottom:6px}
   border-bottom:1px solid var(--border);
 }
 .menu-group-title:first-child{padding-top:8px}
+
+/* Задача 4 (30.12.2026): значки служб на «Календаре» — как в «Чти» */
+.splash-svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;max-width:520px;margin:0 auto;width:100%}
+.splash-svc .rule-icon{cursor:pointer;touch-action:auto}
+
+/* Задачи 5+6 (30.12.2026): значки «Чти» закреплены без перестановки; свайп по значкам прокручивает страницу */
+.rule-icon{touch-action:auto;cursor:pointer}
+.rule-icon:active{cursor:pointer}
+/* Задача 7 (30.12.2026): «Чти» считается динамической высотой экрана — нижний ряд не накрывается адресной строкой */
+@supports (min-height:100dvh){.rule-desk{min-height:calc(100dvh - 58px - env(safe-area-inset-top,0px))}}

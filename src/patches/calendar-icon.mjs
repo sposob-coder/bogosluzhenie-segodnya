@@ -6,10 +6,12 @@
  *    изображение иконы. Образы берутся из каталога https://pravicon.com/b
  *    (словарь calendar-icons-data.mjs: по одному образу на икону, первый в
  *    каталоге). Если в словаре названия нет — пробуем API ru.wikipedia.org.
- * 2) над строкой «Глас N, …» показываем значок этого гласа (1–8) из «Октоиха».
- *    По клику значок раскрывает прямо на странице содержимое гласа: сначала
- *    три аудионапева (тропарный, стихирный, на Господи воззвах), затем тексты
- *    тропаря, стихиры и кондака — как в окне гласа в разделе «Октоих».
+ * 2) кнопка «Глас недели N» (1–8) в стиле кнопок-секций («Тропари дня»,
+ *    «Рядовое чтение») после списка святых дня, перед блоком «Тропари дня»
+ *    (задача от 30.12.2026, раньше была иконка). По клику раскрывается прямо
+ *    на странице содержимое гласа: сначала три аудионапева (тропарный,
+ *    стихирный, на Господи воззвах), затем тексты тропаря, стихиры и
+ *    кондака — как в окне гласа в разделе «Октоих».
  * Идемпотентен.
  */
 
@@ -147,11 +149,10 @@ function BgGlasDecorate(root){
     if(!m)continue;
     const n=+m[1];
     p.dataset.bgGlas=String(n);
-    const box=document.createElement("div");
-    box.className="bg-glas-icon";
-    box.innerHTML=BgGlasIcons[n];
-    box.setAttribute("role","button");
-    box.setAttribute("tabindex","0");
+    const box=document.createElement("button");
+    box.type="button";
+    box.className="splash-section-btn bg-glas-btn";
+    box.textContent="Глас недели "+n;
     box.setAttribute("aria-expanded","false");
     box.setAttribute("aria-label","Открыть содержимое гласа "+n);
     box.title="Показать глас "+n+" (аудио и тексты)";

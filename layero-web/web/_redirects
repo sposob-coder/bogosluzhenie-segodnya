@@ -1,0 +1,5 @@
+# Прокси /azbyka/* -> https://azbyka.ru/* (status 200 = mask/proxy).
+# Работает одинаково на Netlify и Cloudflare Pages.
+# Query-строка (:splat сохраняет путь, query передаётся автоматически).
+/azbyka/*   https://azbyka.ru/:splat   200
+/radiovera/*   https://radiovera.ru/:splat   200

@@ -370,6 +370,27 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   expect(ys.tropary).toBeLessThan(ys.readings);
   expect(ys.readings).toBeLessThan(ys.radio);
 
+  // Задача 2 (30.12.2026): единый вертикальный шаг 14px между кнопками
+  // «Глас недели» → «Тропари дня» → «Рядовое чтение» → «Радио «Вера»»
+  const stepGaps = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const seq = [
+      ...document.querySelectorAll('.splash-section-btn'),
+      document.querySelector('.gospel-dock .gospel-caption'),
+      document.querySelector('.gospel-dock .gospel-actions'),
+    ];
+    const gaps = [];
+    for (let i = 1; i < seq.length; i++) {
+      gaps.push(Math.round(r(seq[i]).top - r(seq[i - 1]).bottom));
+    }
+    return gaps;
+  });
+  expect(stepGaps).toHaveLength(4);
+  for (const g of stepGaps) {
+    expect(g).toBeGreaterThanOrEqual(12);
+    expect(g).toBeLessThanOrEqual(16);
+  }
+
   // «Тропари дня» и «Рядовое чтение» — кнопки одного стиля, прямоугольные со скруглёнными углами
   const btnStyle = (sel) => page.locator(sel).evaluate((el) => {
     const cs = getComputedStyle(el);
@@ -394,14 +415,19 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   expect(parseFloat(stTropary.radius)).toBeLessThan(20);
   expect(stTropary.border).toBe('1px solid');
 
-  // Кнопки «Радио Вера» в стиле нативного аудиоплеера (.rule-audio audio)
+  // Кнопки «Радио Вера» — в стиле кнопок-секций: одна высота, шрифт как у кнопок выше
   const style = await page.locator('.gospel-actions .gospel-btn').first().evaluate((el) => {
     const cs = getComputedStyle(el);
-    return { bg: cs.backgroundColor, shadow: cs.boxShadow, radius: cs.borderRadius, height: cs.height };
+    return { shadow: cs.boxShadow, radius: cs.borderRadius, height: cs.height, fontSize: cs.fontSize, fontFamily: cs.fontFamily };
   });
   expect(style.shadow).toBe('none');
-  expect(style.radius).toBe('8px');
-  expect(style.height).toBe('36px');
+  expect(style.radius).toBe('10px');
+  expect(style.height).toBe('46px');
+  expect(style.fontSize).toBe('18px');
+  expect(style.fontFamily).toContain('Georgia');
+  const widths = await page.locator('.gospel-actions .gospel-btn').evaluateAll(
+    (els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+  expect(widths.every((w) => w === widths[0])).toBe(true);
 
   // Правило PROJECT_RULES.md: секция раскрывается прямо на странице,
   // а клик по чтению открывает Библию на нужном отрывке
@@ -413,6 +439,17 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   const bible = page.locator('.modal-panel[aria-label="Библия"]');
   await expect(bible).toBeVisible({ timeout: 15000 });
   await expect(list).toBeHidden();
+});
+
+test('стартовый экран: значки Вечерня/Утреня/«Часы, литургия» открывают «Последование»', async ({ page }) => {
+  await gotoSplash(page);
+  const row = page.locator('.splash-svc');
+  await expect(row).toBeVisible({ timeout: 15000 });
+  await expect(row.locator('.rule-ic')).toHaveCount(3);
+  await expect(row.locator('.rule-lbl')).toHaveText(['Вечерня', 'Утреня', 'Часы, литургия']);
+  await row.locator('[data-splash-svc="vespers"]').click();
+  await expect(page.locator('.splash')).toBeHidden({ timeout: 15000 });
+  await expect(page.locator('.control-select').first()).toHaveValue('vespers', { timeout: 30000 });
 });
 
 test('стартовый экран: «Тропари дня» раскрываются по клику, раскрытый тропарь поднимается к верху', async ({ page }) => {
@@ -538,6 +575,33 @@ test('раздел «Великий пост»: календарь, канон �
   await expect(panel.locator('[data-rule-id="vp-kanon"]')).toBeVisible();
   await panel.locator('.popup-close').click();
   await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
+
+test('«Чти»: значки закреплены — порядок фиксированный и перестановка отключена', async ({ page }) => {
+  await gotoChita(page);
+  await expect(page.locator('.rule-desk-rest')).toBeVisible();
+  const order = await page.locator('.rule-desk-rest [data-rule-id]').evaluateAll((els) =>
+    els.map((e) => e.getAttribute('data-rule-id'))
+  );
+  expect(order).toEqual(['velikiy-post', 'pascha', 'oktoih', 'tropary', 'reading', 'svc-group']);
+  // перетаскивание больше не работает: порядок не меняется
+  const first = page.locator('[data-rule-id="velikiy-post"]');
+  const box = await first.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const order2 = await page.locator('.rule-desk-rest [data-rule-id]').evaluateAll((els) =>
+    els.map((e) => e.getAttribute('data-rule-id'))
+  );
+  expect(order2).toEqual(order);
+  const saved = await page.evaluate(() => localStorage.getItem('bogosluzheniya_rule_order_v2'));
+  expect(saved).toBeNull();
+  const ta = await first.evaluate((el) => getComputedStyle(el).touchAction);
+  expect(ta).not.toBe('none');
+  // клик по значку по-прежнему открывает
+  await page.locator('[data-rule-id="svc-group"]').click();
+  await expect(page.locator('.folder-panel [data-rule-id="svc-vespers"]')).toBeVisible();
 });
 
 test('«Чти»: нижний ряд из трёх значков у нижнего края, свайпы и возврат в группу', async ({ page }) => {
@@ -852,7 +916,7 @@ test.describe('тап по иконкам «Чти» не проваливает
   });
 });
 
-test('значок гласа стоит после списка святых дня, перед «Тропарями дня»', async ({ page }) => {
+test('кнопка «Глас недели» стоит после списка святых дня, перед «Тропарями дня»', async ({ page }) => {
   await gotoSplash(page);
   await expect(page.locator('.splash-calendar-body')).toBeVisible({ timeout: 20000 });
   const glasLine = page.locator('.splash-calendar-body p', { hasText: /^Глас\s+[1-8]/ });
@@ -861,16 +925,15 @@ test('значок гласа стоит после списка святых д
   const n = txt.match(/^Глас\s+([1-8])/)?.[1];
   expect(n).toBeTruthy();
 
-  const icon = page.locator('.splash-calendar-body .bg-glas-icon');
+  const icon = page.locator('.splash-calendar-body .bg-glas-btn');
   await expect(icon).toHaveCount(1);
-  await expect(icon.locator('svg')).toHaveCount(1);
-  await expect(icon.locator('svg text')).toHaveText(n);
+  await expect(icon).toHaveText('Глас недели ' + n);
 
   // Задача 28.12.2026: значок и его панель перенесены в конец блока календаря —
   // после списка святых, перед раскрывающимся блоком «Тропари дня»
   const geo = await page.evaluate(() => {
     const body = document.querySelector('.splash-calendar-body');
-    const icon = body.querySelector('.bg-glas-icon');
+    const icon = body.querySelector('.bg-glas-btn');
     const panel = body.querySelector('.bg-glas-inline');
     const line = body.querySelector('p[data-bg-glas]');
     const tropary = document.querySelector('.splash-tropary');
@@ -895,7 +958,7 @@ test('значок гласа стоит после списка святых д
   expect(geo.yIcon).toBeLessThan(geo.yTropary);
 });
 
-test('значок гласа на главной странице раскрывает 3 аудио и тексты этого гласа', async ({ page }) => {
+test('кнопка «Глас недели» на главной странице раскрывает 3 аудио и тексты этого гласа', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoSplash(page);
   const body = page.locator('.splash-calendar-body');
@@ -905,7 +968,7 @@ test('значок гласа на главной странице раскры�
   const n = ((await glasLine.textContent()) || '').match(/^Глас\s+([1-8])/)?.[1];
   expect(n).toBeTruthy();
 
-  const icon = body.locator('.bg-glas-icon');
+  const icon = body.locator('.bg-glas-btn');
   const inline = body.locator('.bg-glas-inline');
   await expect(inline).toBeHidden();
   const heightBefore = await page.locator('.splash').evaluate((el) => el.getBoundingClientRect().height);
@@ -952,7 +1015,7 @@ test('раскрытый «Глас №…» подтягивается к ве�
   await expect(body).toBeVisible({ timeout: 20000 });
   const glasLine = body.locator('p', { hasText: /^Глас\s+[1-8]/ });
   await expect(glasLine).toHaveCount(1);
-  const icon = body.locator('.bg-glas-icon');
+  const icon = body.locator('.bg-glas-btn');
   const inline = body.locator('.bg-glas-inline');
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -966,7 +1029,7 @@ test('раскрытый «Глас №…» подтягивается к ве�
   const pos = await page.evaluate(() => {
     const bar = document.querySelector('.topbar');
     const off = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
-    const r = document.querySelector('.bg-glas-icon').getBoundingClientRect();
+    const r = document.querySelector('.bg-glas-btn').getBoundingClientRect();
     const card = document.querySelector('.bg-glas-card').getBoundingClientRect();
     return { top: Math.round(r.top), off, cardBottom: Math.round(card.bottom), vh: window.innerHeight };
   });
@@ -982,7 +1045,7 @@ test('раскрытый «Глас №…» подтягивается к ве�
   await glasLine.click();
   await expect(inline).toBeVisible();
   await page.waitForTimeout(900);
-  const top2 = await page.evaluate(() => Math.round(document.querySelector('.bg-glas-icon').getBoundingClientRect().top));
+  const top2 = await page.evaluate(() => Math.round(document.querySelector('.bg-glas-btn').getBoundingClientRect().top));
   expect(top2).toBeGreaterThanOrEqual(pos.off - 5);
   expect(top2).toBeLessThan(pos.off + 40);
 });

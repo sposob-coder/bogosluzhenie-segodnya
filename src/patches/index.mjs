@@ -27,6 +27,8 @@ import { apply as azbykaEmptyFallback } from './azbyka-empty-fallback.mjs';
 import { apply as prayerRows } from './prayer-rows.mjs';
 import { apply as menuPrayersGroups } from './menu-prayers-groups.mjs';
 import { apply as settingsSimplify } from './settings-simplify.mjs';
+import { apply as splashServices } from './splash-services.mjs';
+import { apply as chtiLock } from './chti-lock.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -218,5 +220,15 @@ export const patches = [
       'Ur=S.useCallback(async(_={auto:!0,days:1,services:Mm.slice(),dates:[]})',
       'Qo=S.useRef(!1);',
     ],
+  },
+  {
+    name: 'splash-services',
+    apply: splashServices,
+    markers: ['/*NAV82_SPLASH_SERVICES*/', 'BgSplashSvcRow', 'className:"splash-svc"', 'onService:__bgSvc'],
+  },
+  {
+    name: 'chti-lock',
+    apply: chtiLock,
+    markers: ['/*NAV82_CHTI_PULL*/', 'BgRuleDefaultOrder.slice()', '__bgDeskPull'],
   },
 ];
