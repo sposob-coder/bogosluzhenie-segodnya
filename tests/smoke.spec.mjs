@@ -604,6 +604,13 @@ test('«Чти»: значки закреплены — порядок фикс�
   await expect(page.locator('.folder-panel [data-rule-id="svc-vespers"]')).toBeVisible();
 });
 
+test('«Чти»: в полноэкранном виде страница не сдвигается (подтяжка в APK не работает)', async ({ page }) => {
+  await gotoChita(page);
+  await expect(page.locator('.rule-desk-rest')).toBeVisible();
+  const sy = await page.evaluate(() => window.scrollY);
+  expect(sy).toBe(0);
+});
+
 test('«Чти»: нижний ряд из трёх значков у нижнего края, свайпы и возврат в группу', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoChita(page);

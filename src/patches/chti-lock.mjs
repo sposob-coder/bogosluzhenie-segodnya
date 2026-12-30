@@ -1,5 +1,5 @@
 /**
- * Значки «Чти» закреплены (задачи 5+6 пакета 2.2.0, 30.12.2026).
+ * Значки «Чти» закреплены (задачи 5+6 пакета 2.2.0, 30.12.2026; правка 2.2.1).
  *
  * 1. Перестановка значков отключена полностью: проп onPointerDown убран из
  *    BgRuleIcon, активация остаётся на клик. Порядок всегда заданный
@@ -8,10 +8,12 @@
  *    порядок больше не читается.
  * 2. Свайп по значку больше не перехватывается: страница «Чти» прокручивается
  *    и над значками (CSS touch-action:auto).
- * 3. Задача 7: в современных браузерах «Чти» считается динамической высотой
- *    экрана (dvh), поэтому нижний ряд не накрывается адресной строкой.
- *    В старых браузерах при первом открытии «Чти» страница один раз
- *    дотягивается так, чтобы нижний ряд был полностью виден.
+ * 3. Подтяжка (2.2.1): при появлении страницы «Чти» страница один раз
+ *    дотягивается ровно на недостающую высоту, чтобы нижний ряд был полностью
+ *    виден над адресной панелью браузера (с повторной коррекцией через 350 мс
+ *    на случай догрузки шрифтов/иконок). Если нижний ряд и так виден
+ *    (в APK панели нет, высота совпадает), сдвиг равен нулю и страница
+ *    не прокручивается.
  *
  * Идемпотентен: повторный запуск ничего не меняет.
  */
@@ -33,18 +35,29 @@ const PULL = `${PULL_MARKER}
   if(window.__bgDeskPull)return;
   window.__bgDeskPull=1;
   var last=null;
+  function measure(){
+    var d=document.querySelector(".rule-desk");
+    if(!d)return null;
+    var row=d.querySelector(".rule-desk-bottom");
+    if(!row)return null;
+    var r=row.getBoundingClientRect();
+    var y=window.pageYOffset||0;
+    return Math.max(0,Math.round(y+r.bottom-window.innerHeight+10));
+  }
   function pull(){
     var d=document.querySelector(".rule-desk");
     if(!d){last=null;return}
     if(d===last)return;
     last=d;
-    if(window.CSS&&CSS.supports&&CSS.supports("min-height","100dvh"))return;
-    var row=d.querySelector(".rule-desk-bottom");
-    if(!row)return;
-    var r=row.getBoundingClientRect();
-    var y=window.pageYOffset||0;
-    var s=Math.max(0,Math.round(y+r.bottom-window.innerHeight+10));
-    if(s>0)window.scrollTo(0,s);
+    var s=measure();
+    if(s===null)return;
+    window.scrollTo(0,s);
+    // раскладка может догрузиться (шрифты/иконки): через миг пересчитываем точно
+    setTimeout(function(){
+      if(document.querySelector(".rule-desk")!==last)return;
+      var s2=measure();
+      if(s2!==null)window.scrollTo(0,s2);
+    },350);
   }
   new MutationObserver(function(){requestAnimationFrame(pull)}).observe(document.body,{childList:!0,subtree:!0});
 })();`;

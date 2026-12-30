@@ -269,5 +269,3 @@ details.lent-year[open]{padding-bottom:6px}
 /* Задачи 5+6 (30.12.2026): значки «Чти» закреплены без перестановки; свайп по значкам прокручивает страницу */
 .rule-icon{touch-action:auto;cursor:pointer}
 .rule-icon:active{cursor:pointer}
-/* Задача 7 (30.12.2026): «Чти» считается динамической высотой экрана — нижний ряд не накрывается адресной строкой */
-@supports (min-height:100dvh){.rule-desk{min-height:calc(100dvh - 58px - env(safe-area-inset-top,0px))}}
