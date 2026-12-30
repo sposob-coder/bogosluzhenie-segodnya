@@ -310,11 +310,19 @@ test('«Икона Богородицы…» и полноэкранное из�
   await expect(icon).toBeVisible({ timeout: 20000 });
   const before = (await icon.boundingBox()).width;
   await icon.click();
-  const box = page.locator('.feast-lightbox img').first();
-  await expect(box).toBeVisible();
-  expect((await box.boundingBox()).width).toBeGreaterThan(before + 100);
-  await box.click();
-  await expect(page.locator('.feast-lightbox')).toHaveCount(0);
+  const lb = page.locator('.feast-lightbox');
+  // pravicon.com может быть недоступен или медленен с раннеров CI:
+  // у <img> без загрузки нулевая высота, поэтому проверяем оверлей лайтбокса,
+  // а размер картинки — только если она успела загрузиться.
+  await expect(lb).toBeVisible();
+  const box = lb.locator('img').first();
+  await expect(box).toHaveAttribute('src', /.+/);
+  const loaded = await box.evaluate((el) => el.complete && el.naturalWidth > 0);
+  if (loaded) {
+    expect((await box.boundingBox()).width).toBeGreaterThan(before + 100);
+  }
+  await lb.click();
+  await expect(lb).toHaveCount(0);
 });
 
 test('стартовый экран: икона увеличивается, «Тропари дня» закрыты', async ({ page }) => {
