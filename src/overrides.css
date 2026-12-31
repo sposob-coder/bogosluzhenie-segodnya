@@ -73,9 +73,21 @@
 .splash-error{margin-top:18px;color:#b04a3a;font-size:13px}
 .splash-error .splash-enter{margin-top:10px}
 
-/* Стартовый экран: увеличение иконы по клику и «Тропари дня» */
-.splash-calendar-body .icon img{cursor:zoom-in;transition:width .18s ease,height .18s ease}
-.splash-calendar-body .icon img.zoomed{width:100%!important;height:auto!important;max-width:none!important;cursor:zoom-out}
+/* Стартовый экран: икона дня по умолчанию умеренно увеличена (не во весь
+ * экран); тап раскрывает её на всю ширину, повторный тап возвращает обратно. */
+.splash-calendar-body .icon img{
+  cursor:zoom-in;
+  width:auto!important;height:auto!important;
+  max-width:min(80%,480px)!important;
+  max-height:min(70vh,480px)!important;
+  object-fit:contain;
+  transition:width .18s ease,height .18s ease;
+}
+.splash-calendar-body .icon img.zoomed{
+  width:100%!important;height:auto!important;
+  max-width:none!important;max-height:none!important;
+  cursor:zoom-out;
+}
 .splash-tropary{width:100%;margin:0 auto;max-width:720px;text-align:left}
 .splash-tropary-body{margin-top:12px}
 .splash-tropary-body[hidden]{display:none}
@@ -269,3 +281,16 @@ details.lent-year[open]{padding-bottom:6px}
 /* Задачи 5+6 (30.12.2026): значки «Чти» закреплены без перестановки; свайп по значкам прокручивает страницу */
 .rule-icon{touch-action:auto;cursor:pointer}
 .rule-icon:active{cursor:pointer}
+
+/* Задача 3 (30.12.2026): святые дня без службы — под кнопкой «Святые сегодня».
+ * Кнопка в стиле .splash-section-btn («Тропари дня», «Рядовое чтение»,
+ * «Глас недели N»), раскрывается прямо на странице. */
+.bg-saints-rest{width:100%;max-width:720px;margin:10px auto 0}
+.bg-saints-btn{font-size:16px;padding:9px 14px}
+.bg-saints-btn[aria-expanded="true"]{
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+  border-color:var(--accent);
+}
+.bg-saints-body{margin-top:10px;text-align:left}
+.bg-saints-body[hidden]{display:none}
+.bg-saints-body p{margin:0 0 8px}

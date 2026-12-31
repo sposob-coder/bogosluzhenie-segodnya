@@ -28,6 +28,7 @@ import { apply as prayerRows } from './prayer-rows.mjs';
 import { apply as menuPrayersGroups } from './menu-prayers-groups.mjs';
 import { apply as settingsSimplify } from './settings-simplify.mjs';
 import { apply as splashServices } from './splash-services.mjs';
+import { apply as splashSaints } from './splash-saints.mjs';
 import { apply as chtiLock } from './chti-lock.mjs';
 
 /**
@@ -225,6 +226,11 @@ export const patches = [
     name: 'splash-services',
     apply: splashServices,
     markers: ['/*NAV82_SPLASH_SERVICES*/', 'BgSplashSvcRow', 'className:"splash-svc"', 'onService:__bgSvc'],
+  },
+  {
+    name: 'splash-saints',
+    apply: splashSaints,
+    markers: ['/*NAV82_SPLASH_SAINTS*/', 'Святые сегодня', 'bg-saints-rest'],
   },
   {
     name: 'chti-lock',

@@ -65,8 +65,10 @@ const DOCK_NEW =
   'o.jsx("button",{type:"button",className:"splash-section-btn","aria-expanded":rdOpen?"true":"false",' +
   'onClick:()=>rdSet(!rdOpen),children:"Рядовое чтение"}),' +
   'rdOpen?o.jsx("div",{className:"splash-readings-body",' +
+  // Выбор чтения открывает Библию, но секция «Рядовое чтение» остаётся
+  // раскрытой: пользователь её не закрывал (задача от 30.12.2026).
   'onClick:ev=>{const b=ev.target.closest&&ev.target.closest(".bg-read-ref");' +
-  'b&&b.dataset&&b.dataset.ref&&(rdSet(!1),ob(b.dataset.ref))},' +
+  'b&&b.dataset&&b.dataset.ref&&ob(b.dataset.ref)},' +
   'dangerouslySetInnerHTML:{__html:rdHtml}}):null]}),' +
   'o.jsx("p",{className:"gospel-caption",children:"Радио «Вера»"}),' +
   'o.jsxs("div",{className:"gospel-actions",children:[' +
@@ -114,6 +116,15 @@ const BUILD_CODE =
   BUILD_ANCHOR;
 
 export function apply(js) {
+  // Задача 1 (30.12.2026): секция «Рядовое чтение» остаётся раскрытой
+  // после открытия Библии. Baseline уже может содержать старый обработчик
+  // с rdSet(!1) — исправляем его независимо от того, с какого бандла собраны.
+  const OLD_READ_CLICK =
+    'b&&b.dataset&&b.dataset.ref&&(rdSet(!1),ob(b.dataset.ref))';
+  const NEW_READ_CLICK =
+    'b&&b.dataset&&b.dataset.ref&&ob(b.dataset.ref)';
+  if (js.includes(OLD_READ_CLICK)) js = js.replace(OLD_READ_CLICK, NEW_READ_CLICK);
+
   if (js.includes(REORDER)) return js;
 
   // Если собираем из оригинального вендорского бандла — сначала базовая
