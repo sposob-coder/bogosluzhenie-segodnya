@@ -32,6 +32,7 @@ import { apply as splashSaints } from './splash-saints.mjs';
 import { apply as chtiLock } from './chti-lock.mjs';
 import { apply as bibleAlias } from './bible-alias.mjs';
 import { apply as splashRadioBlock } from './splash-radio-block.mjs';
+import { apply as triodPost } from './triod-postnaya.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -248,5 +249,10 @@ export const patches = [
     name: 'splash-radio-block',
     apply: splashRadioBlock,
     markers: ['/*NAV82_RADIO_BLOCK*/', 'bgRadioFix', 'Аудио радио ВЕРА'],
+  },
+  {
+    name: 'triod-postnaya',
+    apply: triodPost,
+    markers: ['TRIOD_SVC_IC=', '"id":"vp-t1"', '"id":"vp-t2"', 'BgTriodClean'],
   },
 ];

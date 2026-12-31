@@ -1254,3 +1254,47 @@ test('текст «Последование ко Св. Причащению» п
   const resumed = await state();
   expect(resumed.paused).toBe(false);
 });
+
+
+test('Триодь постная (церковнослав.): обе части открываются, текст без ссылок и переводов', async ({ page }) => {
+  test.setTimeout(180000);
+  await gotoChita(page);
+  await page.locator('[data-rule-id="velikiy-post"]').click();
+  const panel = page.locator('.folder-panel');
+  await expect(panel.locator('[data-rule-id="vp-t1"]')).toBeVisible();
+  await expect(panel.locator('[data-rule-id="vp-t2"]')).toBeVisible();
+
+  for (const [part, folder, tile, expectText] of [
+    ['vp-t1', 'vp-t1g-6', 'vp-t1-25', 'Въ понедѣ́льникъ'],
+    ['vp-t2', 'vp-t2g-6', 'vp-t2-26', 'Во ст҃ꙋ́ю'],
+  ]) {
+    await panel.locator(`[data-rule-id="${part}"]`).click();
+    await expect(panel.locator(`[data-rule-id="${folder}"]`)).toBeVisible();
+    await panel.locator(`[data-rule-id="${folder}"]`).click();
+    await panel.locator(`[data-rule-id="${tile}"]`).click();
+    const modal = page.locator('.modal-panel').last();
+    await expect(modal).toBeVisible({ timeout: 60000 });
+    // Контент грузится по сети (локальный прокси, затем запасные источники) —
+    // ждём появления текста, а не берём его мгновенно.
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('.modal-panel')]
+        .some((el) => (el.textContent || '').length > 2000),
+      undefined,
+      { timeout: 90000 }
+    );
+    const text = (await modal.textContent()) || '';
+    expect(text.length).toBeGreaterThan(2000);
+    await expect(modal).toContainText(expectText);
+    await expect(modal.locator('a[href]')).toHaveCount(0);
+    await modal.locator('.popup-close, .win-close-x, .modal-fab-close').last().click();
+    // возврат: службы группы -> группа -> Часть (панели заменяют друг друга,
+    // молитвенная модалка панель не меняет)
+    await expect(panel.locator(`[data-rule-id="${tile}"]`)).toBeVisible();
+    await panel.locator('.popup-close').click();
+    await expect(panel.locator(`[data-rule-id="${folder}"]`)).toBeVisible();
+    await panel.locator('.popup-close').click();
+    await expect(panel.locator(`[data-rule-id="${part}"]`)).toBeVisible();
+  }
+  await panel.locator('.popup-close').click();
+  await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
