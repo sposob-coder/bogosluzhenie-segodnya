@@ -103,23 +103,31 @@ const SCRIPT = `${MARKER}
     }
     return names;
   }
-  // Подгрузка страницы дня с azbyka (через прокси приложения) и чтение
-  // событий дня из её HTML. «Есть служба» = событие есть в select'ах
-  // mainEvent/secondEvent (основное/второе событие богослужения), то есть
-  // для него есть текст службы в «Последовании богослужения». Берём все
-  // такие option (не только selected): на некоторых днях служба есть у
-  // события, которое не выбрано по умолчанию (напр. 31.12 — Прославление
-  // прав. Симеона). Текст option может обрезаться «...», поэтому добавляем
-  // и title select'а с полным именем.
   var fetched={};
-  function fetchEvents(dateIso){
-    if(fetched[dateIso])return;
-    fetched[dateIso]={pending:true,names:[]};
-    var url="/azbyka/worships/?date="+encodeURIComponent(dateIso)+"&worship=vespers";
-    fetch(url,{headers:{Accept:"text/html"}}).then(function(r){return r.text()}).then(function(h){
+  // Источники страницы дня — тем же способом, что и у самого приложения
+  // (см. web-proxy-fallback): в APK запросы идут через встроенный HTTP
+  // (CapacitorHttp, без CORS-ограничений) на абсолютный адрес azbyka.ru;
+  // в вебе — относительный путь через прокси сервера; затем worker и
+  // запасные CORS-прокси. Источник считается удачным, только если в HTML
+  // нашлись select'ы событий дня — иначе пробуем следующий.
+  function capGet(url){
+    try{
+      var C=window.Capacitor;
+      if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.CapacitorHttp){
+        return C.Plugins.CapacitorHttp.get({url:url,responseType:"text",headers:{"Accept-Language":"ru-RU,ru;q=0.9",Accept:"text/html"}}).then(function(n){
+          if(n&&n.status>=200&&n.status<300)return typeof n.data==="string"?n.data:JSON.stringify(n.data);
+          throw new Error("HTTP "+(n&&n.status));
+        });
+      }
+    }catch(_){}
+    return null;
+  }
+  function parseEvents(h){
+    try{
       var doc=new DOMParser().parseFromString(h,"text/html");
-      var names=[];
       var sels=doc.querySelectorAll("#bg_worships_mainEvent,#bg_worships_secondEvent");
+      if(!sels.length)return null;
+      var names=[];
       for(var i=0;i<sels.length;i++){
         var opts=sels[i].querySelectorAll("option");
         for(var j=0;j<opts.length;j++){
@@ -130,9 +138,37 @@ const SCRIPT = `${MARKER}
         var tt=(sels[i].getAttribute("title")||"").replace(/^[^\\n]*\\n/,"").replace(/\\s+/g," ").trim();
         if(tt&&tt!=="-"&&!/^Храм\\s/i.test(tt))names.push(norm(tt));
       }
-      fetched[dateIso]={pending:false,names:names};
-      schedule();
-    }).catch(function(){fetched[dateIso]={pending:false,names:[]}});
+      return names;
+    }catch(_){return null}
+  }
+  function fetchEvents(dateIso){
+    if(fetched[dateIso])return;
+    fetched[dateIso]={pending:true,names:[]};
+    var q="?date="+encodeURIComponent(dateIso)+"&worship=vespers";
+    var abs="https://azbyka.ru/worships/"+q;
+    var done=function(names){fetched[dateIso]={pending:false,names:names||[]};schedule()};
+    var sources=[];
+    var cap=capGet(abs);
+    if(cap)sources.push(cap);
+    sources.push(fetch("/azbyka/worships/"+q,{headers:{Accept:"text/html"}}).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
+    }));
+    sources.push(fetch("https://bogosluzhenie-app.sposob.workers.dev/azbyka/worships/"+q,{headers:{Accept:"text/html"}}).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
+    }));
+    sources.push(fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(abs),{headers:{Accept:"text/html"}}).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
+    }));
+    sources.push(fetch("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(abs),{headers:{Accept:"text/html"}}).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
+    }));
+    (function next(i){
+      if(i>=sources.length){done([]);return}
+      sources[i].then(function(h){
+        var names=parseEvents(h);
+        if(names&&names.length)done(names);else next(i+1);
+      }).catch(function(){next(i+1)});
+    })(0);
   }
   function currentIso(){
     var inp=document.querySelector('input[type="date"]');
