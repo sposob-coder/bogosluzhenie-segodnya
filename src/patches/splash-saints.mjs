@@ -1,5 +1,5 @@
 /**
- * «Календарь»: святые дня без службы — под кнопкой «Святые дня»
+ * «Календарь»: святые дня без службы — под кнопкой «Святые сегодня»
  * (задача от 30.12.2026, уточнение пользователя).
  *
  * Критерий «есть служба» — не иконка знака azbyka (она бывает и без текста
@@ -192,8 +192,8 @@ const SCRIPT = `${MARKER}
         btn.type="button";
         btn.className="splash-section-btn bg-saints-btn";
         btn.setAttribute("aria-expanded","false");
-        btn.setAttribute("aria-label","Показать святых дня без службы");
-        btn.textContent="Святые дня";
+        btn.setAttribute("aria-label","Показать святых дня без службы в Последовании");
+        btn.textContent="Святые сегодня";
         body=document.createElement("div");
         body.className="bg-saints-body";
         body.hidden=true;
@@ -259,7 +259,7 @@ const SCRIPT = `${MARKER}
   var tries=0;
   var iv=setInterval(function(){
     tries++;
-    if(document.querySelector(".bg-saints-rest")||tries>30){clearInterval(iv);return}
+    if(document.querySelector(".bg-saints-rest")||tries>150){clearInterval(iv);return}
     run();
   },400);
 })();

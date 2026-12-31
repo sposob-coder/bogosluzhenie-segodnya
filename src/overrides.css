@@ -73,20 +73,21 @@
 .splash-error{margin-top:18px;color:#b04a3a;font-size:13px}
 .splash-error .splash-enter{margin-top:10px}
 
-/* Стартовый экран: икона дня по умолчанию умеренно увеличена (не во весь
- * экран); тап раскрывает её на всю ширину, повторный тап возвращает обратно. */
+/* Стартовый экран: икона дня по умолчанию по ширине экрана (увеличенная,
+ * как при прежнем тапе); тап уменьшает её до умеренного размера, повторный
+ * тап возвращает на всю ширину. */
 .splash-calendar-body .icon img{
-  cursor:zoom-in;
-  width:auto!important;height:auto!important;
-  max-width:min(80%,480px)!important;
-  max-height:min(70vh,480px)!important;
+  cursor:zoom-out;
+  width:100%!important;height:auto!important;
+  max-width:min(100%,720px)!important;
   object-fit:contain;
   transition:width .18s ease,height .18s ease;
 }
 .splash-calendar-body .icon img.zoomed{
-  width:100%!important;height:auto!important;
-  max-width:none!important;max-height:none!important;
-  cursor:zoom-out;
+  width:auto!important;height:auto!important;
+  max-width:min(80%,480px)!important;
+  max-height:min(70vh,480px)!important;
+  cursor:zoom-in;
 }
 .splash-tropary{width:100%;margin:0 auto;max-width:720px;text-align:left}
 .splash-tropary-body{margin-top:12px}

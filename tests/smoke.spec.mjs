@@ -343,16 +343,16 @@ test('стартовый экран: икона дня умеренно увел
   await expect(page.locator('.splash-tropary details[open]')).toHaveCount(0);
   const icon = page.locator('.splash-calendar-body .icon img').first();
   await expect(icon).toBeVisible({ timeout: 15000 });
-  // Задача 2 (30.12.2026): по умолчанию икона уже «чуть крупнее обычного»,
-  // но не во весь экран; тап раскрывает её на всю ширину, второй тап возвращает.
+  // Задача 2 (уточнение 30.12.2026): по умолчанию икона — по ширине экрана
+  // (та самая «увеличенная», что раньше получалась тапом); тап уменьшает её,
+  // второй тап возвращает на всю ширину.
   const before = await icon.boundingBox();
-  expect(before.height).toBeGreaterThan(260);
-  expect(before.height).toBeLessThanOrEqual(481);
+  expect(before.width).toBeGreaterThan(300); // по ширине экрана на 390px
   await icon.click();
   await expect(icon).toHaveClass(/zoomed/);
   await page.waitForTimeout(250);
   const after = await icon.boundingBox();
-  expect(after.width).toBeGreaterThan(before.width + 50);
+  expect(after.width).toBeLessThan(before.width - 50);
   await icon.click();
   await expect(icon).not.toHaveClass(/zoomed/);
   await page.waitForTimeout(250);
@@ -461,11 +461,11 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('стартовый экран: святые без службы — под кнопкой «Святые дня»', async ({ page }) => {
+test('стартовый экран: святые без службы — под кнопкой «Святые сегодня»', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoSplash(page, '2026-12-31');
   const btn = page.locator('.bg-saints-btn');
-  await expect(btn).toHaveText('Святые дня', { timeout: 20000 });
+  await expect(btn).toHaveText('Святые сегодня', { timeout: 20000 });
   await expect(btn).toHaveAttribute('aria-expanded', 'false');
   const body = page.locator('.bg-saints-body');
   await expect(body).toBeHidden();
