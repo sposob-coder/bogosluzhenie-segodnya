@@ -30,6 +30,7 @@ import { apply as settingsSimplify } from './settings-simplify.mjs';
 import { apply as splashServices } from './splash-services.mjs';
 import { apply as splashSaints } from './splash-saints.mjs';
 import { apply as chtiLock } from './chti-lock.mjs';
+import { apply as bibleAlias } from './bible-alias.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -236,5 +237,10 @@ export const patches = [
     name: 'chti-lock',
     apply: chtiLock,
     markers: ['/*NAV82_CHTI_PULL*/', 'BgRuleDefaultOrder.slice()', '__bgDeskPull'],
+  },
+  {
+    name: 'bible-alias',
+    apply: bibleAlias,
+    markers: ['/*NAV82_BIBLE_ALIAS*/', 'juda:"jude"'],
   },
 ];

@@ -1,6 +1,6 @@
 {
-  "version": "2.2.5",
+  "version": "2.2.6",
   "released": "2026-12-31",
-  "notes": "Календарь: кнопка «Святые сегодня» теперь работает и в APK — загрузка событий дня тем же способом, что и в приложении (встроенный HTTP без CORS, затем прокси-цепочка).",
+  "notes": "Библия: ссылки на отрывки с сокращениями azbyka (Иак, Деян, Тит, Фес, Ис, Зах, Иуд) теперь открывают текст отрывка, а не оглавление.",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }

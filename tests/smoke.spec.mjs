@@ -461,6 +461,31 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
 });
 
+test('стартовый экран: сокращения azbyka открывают отрывок, а не оглавление (Jac → Jas)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoSplash(page, '2026-12-31');
+  const list = page.locator('.splash-readings');
+  await list.locator('.splash-section-btn').click();
+  const ref = page.locator('.bg-read-ref[data-ref="Jac.1:19-27"]');
+  await expect(ref).toBeVisible({ timeout: 15000 });
+  await ref.click();
+  const bible = page.locator('.modal-panel[aria-label="Библия"]');
+  await expect(bible).toBeVisible({ timeout: 15000 });
+  // Открыт текст послания Иакова, а не оглавление: заголовок книги и стихи
+  await expect(bible.locator('h2', { hasText: 'Иакова' })).toBeVisible({ timeout: 10000 });
+  await expect(bible.locator('.verse').first()).toBeVisible({ timeout: 10000 });
+  await bible.locator('.popup-close, .win-close-x').first().click();
+  await expect(bible).toHaveCount(0);
+  // Контроль: по-работающей ссылке (Мк) отрывок открывается как раньше
+  const mk = page.locator('.bg-read-ref[data-ref^="Mk."]').first();
+  await expect(mk).toBeVisible();
+  await mk.click();
+  const bible2 = page.locator('.modal-panel[aria-label="Библия"]');
+  await expect(bible2).toBeVisible({ timeout: 15000 });
+  await expect(bible2.locator('h2', { hasText: 'Марка' })).toBeVisible({ timeout: 10000 });
+  await expect(bible2.locator('.verse').first()).toBeVisible({ timeout: 10000 });
+});
+
 test('стартовый экран: святые без службы — под кнопкой «Святые сегодня»', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoSplash(page, '2026-12-31');
