@@ -331,8 +331,8 @@ test('«Икона Богородицы…» и полноэкранное из�
 
 test('стартовый экран: икона дня умеренно увеличена, по тапу — на всю ширину, «Тропари дня» закрыты', async ({ page }) => {
   await gotoSplash(page);
-  await expect(page.locator('.gospel-caption')).toHaveText('Радио «Вера»');
-  await expect(page.locator('.gospel-actions .gospel-btn span:last-child')).toHaveText([
+  await expect(page.locator('.bg-radio-block .bg-radio-caption')).toHaveText('Аудио радио ВЕРА');
+  await expect(page.locator('.bg-radio-block .gospel-actions .gospel-btn span:last-child')).toHaveText([
     'Календарь дня',
     'Евангелие дня',
     'Апостольские чтения',
@@ -359,7 +359,7 @@ test('стартовый экран: икона дня умеренно увел
   expect(Math.round((await icon.boundingBox()).width)).toBe(Math.round(before.width));
 });
 
-test('стартовый экран: «Тропари дня» → «Рядовое чтение» → «Радио Вера»', async ({ page }) => {
+test('стартовый экран: «Аудио радио ВЕРА» → «Глас недели» → «Тропари дня» → «Рядовое чтение»', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/');
   // Стартовый экран рендерится после загрузки календаря; в медленных сетях
@@ -370,39 +370,71 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   const troparyBtn = page.locator('.splash-tropary .splash-section-btn');
   await expect(troparyBtn).toHaveText('Тропари дня');
   await expect(troparyBtn).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('.gospel-caption')).toHaveText('Радио «Вера»');
+  // 2.2.7: блок радио называется «Аудио радио ВЕРА», обведён сине-голубой
+  // рамкой (#40D2FB, как радио-акцент), стоит после списка святых и
+  // перед кнопкой «Глас недели…».
+  await expect(page.locator('.bg-radio-block .bg-radio-caption')).toHaveText('Аудио радио ВЕРА');
+  const block = page.locator('.bg-radio-block');
+  await expect(block).toBeVisible();
+  const blockStyle = await block.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const csCap = getComputedStyle(el.querySelector('.bg-radio-caption'));
+    const r = el.getBoundingClientRect();
+    const saints = document.querySelector('.bg-saints-rest');
+    const glas = document.querySelector('.bg-glas-btn');
+    return {
+      radius: cs.borderRadius,
+      border: cs.borderTopColor,
+      capColor: csCap.color,
+      capAlign: csCap.textAlign,
+      afterSaints: saints && r.top > saints.getBoundingClientRect().bottom,
+      beforeGlas: glas && r.bottom < glas.getBoundingClientRect().top,
+    };
+  });
+  expect(blockStyle.border).toBe('rgb(64, 210, 251)');
+  expect(blockStyle.capColor).toBe('rgb(64, 210, 251)');
+  expect(blockStyle.capAlign).toBe('center');
+  expect(parseFloat(blockStyle.radius)).toBeGreaterThanOrEqual(10);
+  expect(blockStyle.afterSaints).toBe(true);
+  expect(blockStyle.beforeGlas).toBe(true);
+
   const ys = await page.evaluate(() => {
     const y = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().top);
     return {
       tropary: y('.splash-tropary'),
       readings: y('.splash-readings'),
-      radio: y('.gospel-caption'),
+      radio: y('.bg-radio-block'),
+      glas: y('.bg-glas-btn'),
     };
   });
+  expect(ys.radio).toBeLessThan(ys.glas);
+  expect(ys.glas).toBeLessThan(ys.tropary);
   expect(ys.tropary).toBeLessThan(ys.readings);
-  expect(ys.readings).toBeLessThan(ys.radio);
 
-  // Задача 2 (30.12.2026): единый вертикальный шаг 14px в цепочке
-  // «Глас недели» → «Тропари дня» → «Рядовое чтение» → «Радио «Вера»» → кнопки.
-  // Кнопка «Святые сегодня» (задача 3) может присутствовать выше и не входит в эту цепочку.
+  // Единый вертикальный шаг 14px в цепочке
+  // «Аудио радио ВЕРА» → «Глас недели» → «Тропари дня» → «Рядовое чтение».
+  // Кнопки радио внутри блока стоят с тем же шагом 14px.
   const stepGaps = await page.evaluate(() => {
     const r = (el) => el.getBoundingClientRect();
     const seq = [
+      document.querySelector('.bg-radio-block'),
       ...[...document.querySelectorAll('.splash-section-btn')].filter((el) => /Глас недели|Тропари дня|Рядовое чтение/.test(el.textContent || '')),
-      document.querySelector('.gospel-dock .gospel-caption'),
-      document.querySelector('.gospel-dock .gospel-actions'),
     ].filter(Boolean);
     const gaps = [];
     for (let i = 1; i < seq.length; i++) {
       gaps.push(Math.round(r(seq[i]).top - r(seq[i - 1]).bottom));
     }
-    return gaps;
+    const ra = document.querySelectorAll('.gospel-actions .gospel-btn');
+    const inner = ra.length > 1 ? Math.round(r(ra[1]).top - r(ra[0]).bottom) : null;
+    return { gaps, inner };
   });
-  expect(stepGaps).toHaveLength(4);
-  for (const g of stepGaps) {
+  expect(stepGaps.gaps).toHaveLength(3);
+  for (const g of stepGaps.gaps) {
     expect(g).toBeGreaterThanOrEqual(12);
     expect(g).toBeLessThanOrEqual(16);
   }
+  expect(stepGaps.inner).toBeGreaterThanOrEqual(12);
+  expect(stepGaps.inner).toBeLessThanOrEqual(16);
 
   // «Тропари дня» и «Рядовое чтение» — кнопки одного стиля, прямоугольные со скруглёнными углами
   const btnStyle = (sel) => page.locator(sel).evaluate((el) => {
@@ -438,7 +470,7 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   expect(style.height).toBe('46px');
   expect(style.fontSize).toBe('18px');
   expect(style.fontFamily).toContain('Georgia');
-  const widths = await page.locator('.gospel-actions .gospel-btn').evaluateAll(
+  const widths = await page.locator('.bg-radio-block .gospel-actions .gospel-btn').evaluateAll(
     (els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
   expect(widths.every((w) => w === widths[0])).toBe(true);
 

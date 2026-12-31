@@ -31,6 +31,7 @@ import { apply as splashServices } from './splash-services.mjs';
 import { apply as splashSaints } from './splash-saints.mjs';
 import { apply as chtiLock } from './chti-lock.mjs';
 import { apply as bibleAlias } from './bible-alias.mjs';
+import { apply as splashRadioBlock } from './splash-radio-block.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -242,5 +243,10 @@ export const patches = [
     name: 'bible-alias',
     apply: bibleAlias,
     markers: ['/*NAV82_BIBLE_ALIAS*/', 'juda:"jude"'],
+  },
+  {
+    name: 'splash-radio-block',
+    apply: splashRadioBlock,
+    markers: ['/*NAV82_RADIO_BLOCK*/', 'bgRadioFix', 'Аудио радио ВЕРА'],
   },
 ];

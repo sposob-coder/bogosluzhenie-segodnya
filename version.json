@@ -1,6 +1,6 @@
 {
-  "version": "2.2.6",
+  "version": "2.2.7",
   "released": "2026-12-31",
-  "notes": "Библия: ссылки на отрывки с сокращениями azbyka (Иак, Деян, Тит, Фес, Ис, Зах, Иуд) теперь открывают текст отрывка, а не оглавление.",
+  "notes": "Календарь: блок радио в сине-голубой рамке «Аудио радио ВЕРА» поднят на страницу — после святых дня, перед «Гласом недели».",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }

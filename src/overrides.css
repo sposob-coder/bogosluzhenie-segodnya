@@ -295,3 +295,26 @@ details.lent-year[open]{padding-bottom:6px}
 .bg-saints-body{margin-top:10px;text-align:left}
 .bg-saints-body[hidden]{display:none}
 .bg-saints-body p{margin:0 0 8px}
+
+/* 2.2.7: блок радио на «Календаре» — рамка сине-голубая, после святых;
+   оригиналы в подвале скрыты, на странице — копии (.bg-radio-block) */
+.gospel-dock > .gospel-caption,
+.gospel-dock > .gospel-actions{display:none}
+.bg-radio-block{
+  width:100%;
+  margin:14px 0;
+  padding:12px 10px;
+  border:1px solid #40D2FB;
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.bg-radio-block .bg-radio-caption{
+  color:#40D2FB;
+  text-align:center;
+  margin:0;
+}
+.bg-radio-block .gospel-actions{
+  gap:14px;
+}
