@@ -318,3 +318,7 @@ details.lent-year[open]{padding-bottom:6px}
 .bg-radio-block .gospel-actions{
   gap:14px;
 }
+/* 2.2.8: буквы кнопок радио — голубым #40D2FB, как заголовок и рамка блока */
+.bg-radio-block .gospel-actions .gospel-btn{
+  color:#40D2FB;
+}

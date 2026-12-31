@@ -1,6 +1,6 @@
 {
-  "version": "2.2.7",
+  "version": "2.2.8",
   "released": "2026-12-31",
-  "notes": "Календарь: блок радио в сине-голубой рамке «Аудио радио ВЕРА» поднят на страницу — после святых дня, перед «Гласом недели».",
+  "notes": "Календарь: надписи кнопок «Календарь дня», «Евангелие дня», «Апостольские чтения» в блоке «Аудио радио ВЕРА» — голубым (#40D2FB).",
   "url": "https://github.com/sposob-coder/bogosluzhenie-segodnya/releases/latest/download/bogosluzhenie_segodnya.apk"
 }

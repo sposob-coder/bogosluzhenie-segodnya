@@ -376,6 +376,8 @@ test('стартовый экран: «Аудио радио ВЕРА» → «Г
   await expect(page.locator('.bg-radio-block .bg-radio-caption')).toHaveText('Аудио радио ВЕРА');
   const block = page.locator('.bg-radio-block');
   await expect(block).toBeVisible();
+  // Список святых грузится по сети: дожидаемся его перед проверкой позиции.
+  await page.locator('.bg-saints-rest').waitFor({ state: 'attached', timeout: 30000 });
   const blockStyle = await block.evaluate((el) => {
     const cs = getComputedStyle(el);
     const csCap = getComputedStyle(el.querySelector('.bg-radio-caption'));
@@ -386,6 +388,7 @@ test('стартовый экран: «Аудио радио ВЕРА» → «Г
       radius: cs.borderRadius,
       border: cs.borderTopColor,
       capColor: csCap.color,
+      btnColor: getComputedStyle(el.querySelector('.bg-radio-actions .gospel-btn')).color,
       capAlign: csCap.textAlign,
       afterSaints: saints && r.top > saints.getBoundingClientRect().bottom,
       beforeGlas: glas && r.bottom < glas.getBoundingClientRect().top,
@@ -393,6 +396,7 @@ test('стартовый экран: «Аудио радио ВЕРА» → «Г
   });
   expect(blockStyle.border).toBe('rgb(64, 210, 251)');
   expect(blockStyle.capColor).toBe('rgb(64, 210, 251)');
+  expect(blockStyle.btnColor).toBe('rgb(64, 210, 251)');
   expect(blockStyle.capAlign).toBe('center');
   expect(parseFloat(blockStyle.radius)).toBeGreaterThanOrEqual(10);
   expect(blockStyle.afterSaints).toBe(true);
