@@ -1,5 +1,5 @@
 /**
- * «Календарь»: святые дня без службы — под кнопкой «Святые сегодня»
+ * «Календарь»: святые дня без службы — под кнопкой «Святые дня»
  * (задача от 30.12.2026, уточнение пользователя).
  *
  * Критерий «есть служба» — не иконка знака azbyka (она бывает и без текста
@@ -104,17 +104,14 @@ const SCRIPT = `${MARKER}
     return names;
   }
   // Подгрузка страницы дня с azbyka (через прокси приложения) и чтение
-  // событий дня из её HTML: option selected в select'ах mainEvent /
-  // secondEvent (основное и второе событие — у них есть текст службы).
-  // Текст option обрезается «...», поэтому дополнительно читаем title
-  // select'а («Выбрать основное событие» + полное имя события).
+  // событий дня из её HTML. «Есть служба» = событие есть в select'ах
+  // mainEvent/secondEvent (основное/второе событие богослужения), то есть
+  // для него есть текст службы в «Последовании богослужения». Берём все
+  // такие option (не только selected): на некоторых днях служба есть у
+  // события, которое не выбрано по умолчанию (напр. 31.12 — Прославление
+  // прав. Симеона). Текст option может обрезаться «...», поэтому добавляем
+  // и title select'а с полным именем.
   var fetched={};
-  var EXTRA_BY_DATE={
-    // Уточнение пользователя от 30.12.2026: 31.12 оставляем на виду
-    // «Прославление прав. Симеона Верхотурского», хотя в azbyka оно
-    // не отмечено как выбранное событие дня.
-    "2026-12-31":["Прославление прав. Симеона Верхотурскаго"]
-  };
   function fetchEvents(dateIso){
     if(fetched[dateIso])return;
     fetched[dateIso]={pending:true,names:[]};
@@ -124,7 +121,7 @@ const SCRIPT = `${MARKER}
       var names=[];
       var sels=doc.querySelectorAll("#bg_worships_mainEvent,#bg_worships_secondEvent");
       for(var i=0;i<sels.length;i++){
-        var opts=sels[i].querySelectorAll("option[selected]");
+        var opts=sels[i].querySelectorAll("option");
         for(var j=0;j<opts.length;j++){
           var t=(opts[j].textContent||"").replace(/\\s+/g," ").trim();
           // «-» и «Храм …» — не имена святых, службу не заменяют
@@ -133,8 +130,6 @@ const SCRIPT = `${MARKER}
         var tt=(sels[i].getAttribute("title")||"").replace(/^[^\\n]*\\n/,"").replace(/\\s+/g," ").trim();
         if(tt&&tt!=="-"&&!/^Храм\\s/i.test(tt))names.push(norm(tt));
       }
-      var extra=EXTRA_BY_DATE[dateIso]||[];
-      for(var k=0;k<extra.length;k++)names.push(norm(extra[k]));
       fetched[dateIso]={pending:false,names:names};
       schedule();
     }).catch(function(){fetched[dateIso]={pending:false,names:[]}});
@@ -198,7 +193,7 @@ const SCRIPT = `${MARKER}
         btn.className="splash-section-btn bg-saints-btn";
         btn.setAttribute("aria-expanded","false");
         btn.setAttribute("aria-label","Показать святых дня без службы");
-        btn.textContent="Святые сегодня";
+        btn.textContent="Святые дня";
         body=document.createElement("div");
         body.className="bg-saints-body";
         body.hidden=true;

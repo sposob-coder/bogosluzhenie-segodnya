@@ -1,6 +1,6 @@
 {
   "name": "bogosluzhenie-segodnya",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "private": true,
   "description": "Богослужение сегодня — Android APK + веб-версия",
   "scripts": {

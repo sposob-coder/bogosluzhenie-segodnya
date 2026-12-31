@@ -230,7 +230,7 @@ export const patches = [
   {
     name: 'splash-saints',
     apply: splashSaints,
-    markers: ['/*NAV82_SPLASH_SAINTS*/', 'Святые сегодня', 'bg-saints-rest'],
+    markers: ['/*NAV82_SPLASH_SAINTS*/', 'Святые дня', 'bg-saints-rest'],
   },
   {
     name: 'chti-lock',

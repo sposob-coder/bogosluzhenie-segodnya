@@ -461,11 +461,11 @@ test('стартовый экран: «Тропари дня» → «Рядов�
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('стартовый экран: святые без службы — под кнопкой «Святые сегодня»', async ({ page }) => {
+test('стартовый экран: святые без службы — под кнопкой «Святые дня»', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoSplash(page, '2026-12-31');
   const btn = page.locator('.bg-saints-btn');
-  await expect(btn).toHaveText('Святые сегодня', { timeout: 20000 });
+  await expect(btn).toHaveText('Святые дня', { timeout: 20000 });
   await expect(btn).toHaveAttribute('aria-expanded', 'false');
   const body = page.locator('.bg-saints-body');
   await expect(body).toBeHidden();
