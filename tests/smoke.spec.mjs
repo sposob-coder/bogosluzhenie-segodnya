@@ -786,8 +786,8 @@ test('раздел «Пасхальный период»: календарь, т
   await page.locator('[data-rule-id="pascha"]').click();
   const panel = page.locator('.folder-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-rule-id]')).toHaveCount(7);
-  for (const id of ['pa-calendar', 'pa-tropar', 'pa-chasy', 'pa-kanon', 'pa-pesnopeniya', 'pa-pravilo', 'pa-znachenie']) {
+  await expect(panel.locator('[data-rule-id]')).toHaveCount(8);
+  for (const id of ['pa-calendar', 'pa-tropar', 'pa-chasy', 'pa-kanon', 'pa-pesnopeniya', 'pa-pravilo', 'pa-znachenie', 'pc-t1']) {
     await expect(panel.locator(`[data-rule-id="${id}"]`)).toBeVisible();
   }
   await expect(panel.locator('[data-rule-id="pa-calendar"] .rule-lbl')).toHaveText('Пасхальный период');
@@ -1264,21 +1264,23 @@ test('Триодь постная (церковнослав.): обе части
   await expect(panel.locator('[data-rule-id="vp-t1"]')).toBeVisible();
   await expect(panel.locator('[data-rule-id="vp-t2"]')).toBeVisible();
 
-  for (const [part, folder, tile, expectText] of [
-    ['vp-t1', 'vp-t1g-6', 'vp-t1-25', 'Въ понедѣ́льникъ'],
-    ['vp-t2', 'vp-t2g-6', 'vp-t2-26', 'Во ст҃ꙋ́ю'],
+  for (const [part, tile, expectText, nextTitle] of [
+    ['vp-t1', 'vp-t1-25', 'Въ понедѣ́льникъ', 'Ѡ҆ часѣ̀ девѧ́томъ'],
+    ['vp-t2', 'vp-t2-26', 'Во ст҃ꙋ́ю', 'Статїѧ̀ втора́ѧ'],
   ]) {
     await panel.locator(`[data-rule-id="${part}"]`).click();
-    await expect(panel.locator(`[data-rule-id="${folder}"]`)).toBeVisible();
-    await panel.locator(`[data-rule-id="${folder}"]`).click();
     await panel.locator(`[data-rule-id="${tile}"]`).click();
     const modal = page.locator('.modal-panel').last();
     await expect(modal).toBeVisible({ timeout: 60000 });
     // Контент грузится по сети (локальный прокси, затем запасные источники) —
     // ждём появления текста, а не берём его мгновенно.
     await page.waitForFunction(
-      () => [...document.querySelectorAll('.modal-panel')]
-        .some((el) => (el.textContent || '').length > 2000),
+      () => {
+        const ps = [...document.querySelectorAll('.modal-panel')];
+        const p = ps[ps.length - 1];
+        return !!(p && p.classList.contains('content-panel') &&
+          (p.textContent || '').length > 2000);
+      },
       undefined,
       { timeout: 90000 }
     );
@@ -1286,15 +1288,86 @@ test('Триодь постная (церковнослав.): обе части
     expect(text.length).toBeGreaterThan(2000);
     await expect(modal).toContainText(expectText);
     await expect(modal.locator('a[href]')).toHaveCount(0);
+    // стрелка «следующая служба» и переход по ней
+    await expect(modal.locator('.bg-triod-nav')).toHaveCount(1);
+    await modal.locator('.bg-triod-nav').click();
+    await expect(modal.locator('h2')).toHaveText(nextTitle);
+
     await modal.locator('.popup-close, .win-close-x, .modal-fab-close').last().click();
-    // возврат: службы группы -> группа -> Часть (панели заменяют друг друга,
+    // возврат: список служб -> Часть (панели заменяют друг друга,
     // молитвенная модалка панель не меняет)
     await expect(panel.locator(`[data-rule-id="${tile}"]`)).toBeVisible();
-    await panel.locator('.popup-close').click();
-    await expect(panel.locator(`[data-rule-id="${folder}"]`)).toBeVisible();
     await panel.locator('.popup-close').click();
     await expect(panel.locator(`[data-rule-id="${part}"]`)).toBeVisible();
   }
   await panel.locator('.popup-close').click();
   await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
+
+
+test('Триодь цветная (церковнослав.): седмицы и Вознесение открываются, стрелка на следующую службу', async ({ page }) => {
+  test.setTimeout(180000);
+  await gotoChita(page);
+  await page.locator('[data-rule-id="pascha"]').click();
+  const panel = page.locator('.folder-panel');
+  await expect(panel.locator('[data-rule-id="pc-t1"]')).toBeVisible();
+  await panel.locator('[data-rule-id="pc-t1"]').click();
+  await expect(panel.locator('[data-rule-id="pc-g1"]')).toBeVisible();
+  await expect(panel.locator('[data-rule-id="pc-g8"]')).toBeVisible();
+  await panel.locator('[data-rule-id="pc-g6"]').click();
+  await expect(panel.locator('[data-rule-id="pc-t1-6-5"]')).toBeVisible();
+  await panel.locator('[data-rule-id="pc-t1-6-5"]').click();
+  const modal = page.locator('.modal-panel').last();
+  await expect(modal).toBeVisible({ timeout: 60000 });
+  await expect(modal.locator('.modal-head h2')).toHaveText('Четверг. Вознесе́ние Госпо́дне');
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('.modal-panel')]
+      .some((el) => (el.textContent || '').length > 2000),
+    undefined,
+    { timeout: 90000 }
+  );
+  const text = (await modal.textContent()) || '';
+  expect(text.length).toBeGreaterThan(2000);
+  await expect(modal.locator('a[href]')).toHaveCount(0);
+  await expect(modal.locator('.bg-triod-nav')).toHaveCount(1);
+  await modal.locator('.bg-triod-nav').click();
+  await expect(modal.locator('.modal-head h2')).toHaveText('Пятница');
+  await modal.locator('.popup-close, .win-close-x, .modal-fab-close').last().click();
+  await expect(panel.locator('[data-rule-id="pc-t1-6-5"]')).toBeVisible();
+  await panel.locator('.popup-close').click();
+  await expect(panel.locator('[data-rule-id="pc-g6"]')).toBeVisible();
+  await panel.locator('.popup-close').click();
+  await expect(panel.locator('[data-rule-id="pc-t1"]')).toBeVisible();
+  await panel.locator('.popup-close').click();
+  await expect(page.locator('.folder-panel')).toHaveCount(0);
+});
+
+
+test('плеер радио ВЕРА открывается в голубом блоке под кнопкой, без шапки и стрелок', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('http://localhost:3100');
+  const btn = page.locator('.bg-radio-block .gospel-actions .gospel-btn').first();
+  await expect(btn).toBeVisible({ timeout: 30000 });
+  await expect(btn).toHaveText(/Календарь дня/);
+  await btn.click();
+  const player = page.locator('.bg-radio-block .gospel-player');
+  await expect(player).toBeVisible({ timeout: 15000 });
+  await expect(btn.locator('+ .bg-radio-player-slot .gospel-player')).toHaveCount(1);
+  await expect(player.locator('h2')).toHaveCount(0);
+  await expect(player.locator('.gospel-reading')).toHaveCount(0);
+  await expect(player.locator('.gospel-title')).toHaveCount(0);
+  // ждём загрузку трека: прогресс и кнопка управления появляются
+  await page.waitForFunction(
+    () => !!document.querySelector('.bg-radio-block .gospel-controls'),
+    undefined,
+    { timeout: 60000 }
+  );
+  const controls = player.locator('.gospel-controls');
+  await expect(controls.locator('.gospel-skip')).toHaveCount(0);
+  await expect(controls.locator('.gospel-count')).toHaveCount(0);
+  await expect(controls.locator('.gospel-play')).toHaveCount(1);
+  await expect(player.locator('.gospel-progress')).toHaveCount(1);
+  // повторный клик по той же кнопке закрывает плеер
+  await btn.click();
+  await expect(page.locator('.bg-radio-block .gospel-player')).toHaveCount(0);
 });

@@ -1,9 +1,11 @@
 /**
- * Патч «Триодь постная (церковнославянский)» — две иконки в папке «Великий пост»:
- *   - «Часть 1» — службы от Недели о мытаре и фарисее до седмицы ваий
+ * Патч «Триодь постная (церковнославянский)» — две папки в «Великом посте»:
+ *   - «Триодь постная ч. 1» — службы от Недели о мытаре и фарисее до седмицы ваий
  *     (111 глав, изд. Издательского совета РПЦ, 2002);
- *   - «Часть 2» — службы от Лазаревой субботы до Великой Субботы
+ *   - «Триодь постная ч. 2» — службы от Лазаревой субботы до Великой Субботы
  *     (28 глав; глава 19 «Последование страстей» на азбуке пустая — пункт пропущен).
+ * Внутри каждой части — оглавление списком, как на azbyka: строки-ссылки
+ * без иконок; вид списка задаёт CSS в src/overrides.css (маркер «оглавление»).
  * Тексты служб грузятся по требованию с azbyka.ru (веб — через /azbyka/ прокси,
  * APK — напрямую через CapacitorHttp) и показываются только текстом: без
  * оглавлений, навигации и служебной обвязки страницы.
@@ -163,56 +165,24 @@ const TRIOD_T2 = [
   'Во ст҃ꙋ́ю и҆ вели́кꙋю сꙋббѡ́тꙋ ве́чера',
 ];
 
-// Группы седмиц: [название, номер первой главы, номер последней главы]
-const TRIOD_G1 = [
-  ['Неделя о мытаре и фарисее', 1, 2],
-  ['Неделя о блудном сыне', 3, 4],
-  ['Мясопустная суббота и Неделя', 5, 8],
-  ['Сырная седмица', 9, 18],
-  ['Сыропустная суббота и Неделя', 19, 24],
-  ['Начало поста, 1-я седмица', 25, 39],
-  ['Неделя 1-я, 2-я седмица', 40, 55],
-  ['Неделя 2-я, 3-я седмица', 56, 68],
-  ['Неделя 3-я, 4-я седмица', 69, 83],
-  ['Неделя 4-я, 5-я седмица', 84, 97],
-  ['Неделя 5-я, седмица ваий', 98, 111],
-];
-
-const TRIOD_G2 = [
-  ['Лазарева суббота, Вход в Иерусалим', 1, 6],
-  ['Великий Понедельник — Среда', 7, 15],
-  ['Великий Четверток', 16, 18],
-  ['Великий Четверток, вечерня', 20, 20],
-  ['Великая Пятница', 21, 25],
-  ['Великая Суббота', 26, 29],
-];
-
-function triodPart(pid, lbl, groups, titles) {
+function triodPart(pid, lbl, titles) {
+  const items = [];
+  for (let n = 0; n < titles.length; n++) {
+    if (!titles[n]) continue;
+    items.push({ id: pid + '-' + (n + 1), kind: 'action', ic: '@@TRIOD_IC@@', lbl: titles[n] });
+  }
   return {
     id: pid,
     kind: 'folder',
     ic: '',
     lbl: lbl,
-    items: groups.map((g, gi) => ({
-      id: pid + 'g-' + (gi + 1),
-      kind: 'folder',
-      ic: '',
-      lbl: g[0],
-      items: (() => {
-        const out = [];
-        for (let n = g[1]; n <= g[2]; n++) {
-          if (!titles[n - 1]) continue;
-          out.push({ id: pid + '-' + n, kind: 'action', ic: '@@TRIOD_IC@@', lbl: titles[n - 1] });
-        }
-        return out;
-      })(),
-    })),
+    items: items,
   };
 }
 
 const TRIOD_PARTS = [
-  triodPart('vp-t1', 'Триодь постная (церковнослав.) — Часть 1', TRIOD_G1, TRIOD_T1),
-  triodPart('vp-t2', 'Часть 2', TRIOD_G2, TRIOD_T2),
+  triodPart('vp-t1', 'Триодь постная ч. 1', TRIOD_T1),
+  triodPart('vp-t2', 'Триодь постная ч. 2', TRIOD_T2),
 ];
 
 // Пути служб в am — короткие маркеры «triod-<часть>/<номер главы>»:
@@ -239,7 +209,8 @@ const TRIOD_JM = (() => {
  * Очистка страницы главы Триоди: на azbyka текст главы лежит между
  * <a id="N"></a><div>…</div> и <div id="book-chapters">. Оставляем только
  * текст службы: красные рубрики сохраняем, ссылки распаковываем, пустые
- * абзацы и служебные блоки убираем.
+ * абзацы и служебные блоки убираем. Результат оборачиваем в
+ * <div class="bg-triod-slav"> — на него смотрит CSS славянского шрифта.
  */
 function BgTriodClean(e, __html) {
   const n = +e.slice(8);
@@ -259,7 +230,44 @@ function BgTriodClean(e, __html) {
   [...l.children].forEach((x) => {
     if (!x.textContent.trim() && !x.querySelector('br')) x.remove();
   });
-  return l.innerHTML;
+  return '<div class="bg-triod-slav">' + l.innerHTML + '</div>';
+}
+
+/** Блок-стрелка «следующая служба» в конце службы (название — из оглавления). */
+function BgTriodNext(e) {
+  const part = e.slice(6, 7);
+  const n = +e.slice(8);
+  for (let k = 1; k <= 3; k++) {
+    const nid = 'vp-t' + part + '-' + (n + k);
+    const el = document.querySelector('[data-rule-id="' + nid + '"]');
+    if (el) {
+      const t = el.querySelector('.rule-lbl');
+      return '<div class="bg-triod-nav" data-next="' + nid + '"><span class="bg-triod-arrow">→</span>' + (t ? t.textContent : '') + '</div>';
+    }
+  }
+  return '';
+}
+
+/** Один глобальный слушатель: клик по стрелке открывает следующую службу
+ * (клик по её пункту в панели оглавления) и сбрасывает прокрутку наверх. */
+function BgTriodNavInit() {
+  if (window.__bgTriodNav) return;
+  window.__bgTriodNav = 1;
+  document.addEventListener('click', function (ev) {
+    const t = ev.target && ev.target.closest ? ev.target.closest('.bg-triod-nav') : null;
+    if (!t) return;
+    ev.preventDefault();
+    const id = t.getAttribute('data-next');
+    const el = document.querySelector('[data-rule-id="' + id + '"]');
+    if (!el) return;
+    el.click();
+    const w = document.querySelector('.worship-content');
+    if (w) {
+      const ob = new MutationObserver(function () { w.scrollTop = 0; });
+      ob.observe(w, { childList: true });
+      setTimeout(function () { ob.disconnect(); }, 6000);
+    }
+  });
 }
 
 /** Заменить ровно одно вхождение from на to или упасть с ошибкой. */
@@ -293,7 +301,7 @@ export function apply(js) {
   );
   js = js.slice(0, pi) + ',' + ins + js.slice(pi);
 
-  // 3. Поиск по трём уровням вложенности (папка → группа → служба)
+  // 3. Поиск по трём уровням вложенности (ряд → часть → служба)
   js = triodOnce(
     js,
     'y=a&&(BgRuleTop.find(b=>b.id===a)||BgRuleTop.reduce((acc,b)=>acc.concat(b.items||[]),[]).find(b=>b.id===a)||BgRuleTop.reduce((acc,b)=>acc.concat(...(b.items||[]).map(x=>x.items||[])),[]).find(b=>b.id===a));',
@@ -301,11 +309,11 @@ export function apply(js) {
     'lookup 3 уровня'
   );
 
-  // 4. Папки и группы Триоди открываются как вложенные папки
+  // 4. Папки Триоди открываются как вложенные папки
   js = triodOnce(
     js,
     'b==="pascha"?u(b):',
-    '(b==="vp-t1"||b==="vp-t2"||/^vp-t[12]g-\\d+$/.test(b))?u(b):b==="pascha"?u(b):',
+    '(b==="vp-t1"||b==="vp-t2")?u(b):b==="pascha"?u(b):',
     'folder branch'
   );
 
@@ -337,8 +345,12 @@ export function apply(js) {
     fmAnchor,
     BgTriodClean.toString() +
       ';' +
+      BgTriodNext.toString() +
+      ';' +
+      BgTriodNavInit.toString() +
+      ';BgTriodNavInit();' +
       fmAnchor +
-      'if(/^triod-[12]\\/\\d+$/.test(e)){const q=(e.slice(6,7)==="1"?TRIOD_PATH1:TRIOD_PATH2)+e.slice(8);return BgTriodClean(e,await Dd(Ot.isNativePlatform()?`${Vl}${q}`:`${Rd}${q}`))}',
+      'if(/^triod-[12]\\/\\d+$/.test(e)){const q=(e.slice(6,7)==="1"?TRIOD_PATH1:TRIOD_PATH2)+e.slice(8);return BgTriodClean(e,await Dd(Ot.isNativePlatform()?`${Vl}${q}`:`${Rd}${q}`))+BgTriodNext(e)}',
     'fm triod'
   );
 

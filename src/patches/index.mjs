@@ -33,6 +33,8 @@ import { apply as chtiLock } from './chti-lock.mjs';
 import { apply as bibleAlias } from './bible-alias.mjs';
 import { apply as splashRadioBlock } from './splash-radio-block.mjs';
 import { apply as triodPost } from './triod-postnaya.mjs';
+import { apply as triodTsvet } from './triod-tsvetnaya.mjs';
+import { apply as splashPlayerInline } from './splash-player-inline.mjs';
 
 /**
  * Порядок важен. Каждый патч идемпотентен.
@@ -254,5 +256,15 @@ export const patches = [
     name: 'triod-postnaya',
     apply: triodPost,
     markers: ['TRIOD_SVC_IC=', '"id":"vp-t1"', '"id":"vp-t2"', 'BgTriodClean'],
+  },
+  {
+    name: 'triod-tsvetnaya',
+    apply: triodTsvet,
+    markers: ['"id":"pc-t1"', '"id":"pc-g1"', '"id":"pc-g8"', 'BgTriodNextC', 'triod-c/'],
+  },
+  {
+    name: 'splash-player-inline',
+    apply: splashPlayerInline,
+    markers: ['/*NAV82_PLAYER_INLINE*/', 'BgGospelPortal', 'bg-radio-player-slot'],
   },
 ];
