@@ -1137,7 +1137,13 @@ test('раскрытый «Глас №…» подтягивается к ве�
   await expect(inline).toBeVisible();
   await expect(icon).toHaveAttribute('aria-expanded', 'true');
   await inline.locator('.bg-glas-card').waitFor({ state: 'visible' });
-  await page.waitForTimeout(900);
+  // Ждём реального завершения smooth-подтяжки (на CI-раннере она дольше 900 мс)
+  await page.waitForFunction(() => {
+    const bar = document.querySelector('.topbar');
+    const off = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    const el = document.querySelector('.bg-glas-btn');
+    return el && Math.round(el.getBoundingClientRect().top) <= off + 40;
+  }, undefined, { timeout: 12000 });
 
   const pos = await page.evaluate(() => {
     const bar = document.querySelector('.topbar');
@@ -1157,7 +1163,12 @@ test('раскрытый «Глас №…» подтягивается к ве�
   await page.waitForTimeout(300);
   await glasLine.click();
   await expect(inline).toBeVisible();
-  await page.waitForTimeout(900);
+  await page.waitForFunction(() => {
+    const bar = document.querySelector('.topbar');
+    const off = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    const el = document.querySelector('.bg-glas-btn');
+    return el && Math.round(el.getBoundingClientRect().top) <= off + 40;
+  }, undefined, { timeout: 12000 });
   const top2 = await page.evaluate(() => Math.round(document.querySelector('.bg-glas-btn').getBoundingClientRect().top));
   expect(top2).toBeGreaterThanOrEqual(pos.off - 5);
   expect(top2).toBeLessThan(pos.off + 40);
