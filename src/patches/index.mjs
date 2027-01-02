@@ -8,7 +8,7 @@ import { apply as kanonyAllText } from './kanony-all-text.mjs';
 import { apply as nestedFolders } from './nested-folders.mjs';
 import { apply as menuClose } from './menu-close.mjs';
 import { apply as swUpdate } from './sw-update.mjs';
-import { apply as qrLinks, APK_QR_MARKER, WEB_QR_MARKER } from './qr-links.mjs';
+import { apply as qrLinks, INFO_QR_MARKER } from './qr-links.mjs';
 import { apply as updateBanner } from './update-banner.mjs';
 import { apply as webProxyFallback } from './web-proxy-fallback.mjs';
 import { apply as psalterStases } from './psalter-stases.mjs';
@@ -174,7 +174,7 @@ export const patches = [
     name: 'qr-links',
     apply: qrLinks,
     // Маркер — начало base64 новой картинке: если замена не прошла, его не будет.
-    markers: [APK_QR_MARKER, WEB_QR_MARKER],
+    markers: [INFO_QR_MARKER],
   },
   {
     name: 'velikiy-post',

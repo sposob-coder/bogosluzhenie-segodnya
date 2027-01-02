@@ -201,6 +201,22 @@ test('в настройках нет выбора языка Библии', asyn
   await expect(popup).not.toContainText('Церковнославянский');
 });
 
+test('в настройках один QR-код ведёт на страницу о приложении', async ({ page }) => {
+  await gotoChita(page);
+  await page.locator('.topbar-menu').click();
+  await page.locator('.menu-item', { hasText: 'Настройки' }).first().click();
+  const popup = page.locator('.settings-popup');
+  await expect(popup).toBeVisible();
+  const qr = popup.locator('.qr-img');
+  await expect(qr).toHaveCount(1);
+  await expect(qr).toHaveAttribute('alt', 'QR-код: страница о приложении');
+  const src = await qr.getAttribute('src');
+  expect(src.startsWith('data:image/png;base64,')).toBe(true);
+  await expect(popup.locator('.qr-cap')).toHaveText('О приложении');
+  await expect(popup.locator('.qr-hint')).toHaveText('Возможности и установка');
+  await expect(popup.locator('.settings-note').filter({ hasText: 'QR-код' })).toContainText('страница о приложении');
+});
+
 test('в оглавлении один кружок закрытия', async ({ page }) => {
   await gotoService(page);
   await page.locator('.tool-toc').click();
@@ -577,7 +593,13 @@ test('стартовый экран: «Тропари дня» раскрыва�
   await page.waitForTimeout(300);
   await details.locator('summary').click();
   await expect(details).toHaveAttribute('open', '');
-  await page.waitForTimeout(900);
+  // Ждём реального завершения smooth-подтяжки (на CI-раннере она дольше 900 мс)
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.splash-tropary details');
+    const bar = document.querySelector('.topbar');
+    const off = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    return el && Math.round(el.getBoundingClientRect().top) <= off + 40;
+  }, undefined, { timeout: 12000 });
   const box = await details.boundingBox();
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y).toBeLessThan(120);
