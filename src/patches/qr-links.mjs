@@ -14,7 +14,7 @@
 
 export const INFO_QR_URL = 'https://bogosluzhenie.layero.app/landing.html';
 
-const INFO_QR = 'data:image/png;base64,__QR_B64__';
+const INFO_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAACUAQAAAABdRz15AAABQklEQVR4nM2WMWoFMQxEn0L60Q32/sfaG4xOMClMUiSk+GghcWGQQA97JFuq8H3N2w8X/J2vqhqgiznGjqeEKcaqCyW7871DicsNrrsprXnACNPWa7G/+9RU+Ro/wYthiOe+jrHhVQr0ZQ7o3vHO3jCc2l7VMxEosewQULzTbyzTQDdgdvVMgrCBSJbYnY+AnTgojkBrHiKSDBjveO+4DcPNZdR+IfaX/CrgoCCUvX6yHYgsr+uFJJZOUoSVdT4UGyQgWFtekAiOHFv7+8pGSgx+QD9AjhycmGx5UmwZRURZ6ldpwCOo0Dedbf8d7unqdsH1YuzPFQUIwUfK3X3fMIkw0FHoJ+YDF4UoGvzAfFBpaHwSs+0fEtb5X9jW35kPBKYzqOhVv/z0mYtClaV+RIl8HlqsZ96vFDtBxDte/fN59wMEG+bUm/8YTAAAAABJRU5ErkJggg==';
 
 // Маркер для build_assets: начало base64 новой картинки. Если замена не прошла,
 // этих строк в бандле не будет и сборка упадёт.
