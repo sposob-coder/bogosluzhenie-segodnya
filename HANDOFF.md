@@ -40,8 +40,9 @@
    (apply-fix-2.2.*…apply-fix-qr-2.3.0, apply-release-*, apply-task*, check-task1,
    check_state, fix_2_1_0b), дубли патчей (splash-player-inline, triod-postnaya,
    triod-tsvetnaya — их единственные актуальные копии в src/patches/),
-   bogosluzhenie-2.1.0-changes.tar.gz, INSTRUKCIYA-2.1.0.md, build_apk.cmd и старый
+   bogosluzhenie-2.1.0-changes.tar.gz, INSTRUKCIYA-2.1.0.md и старый
    деплой-пакет layero-web/ (прод обновляется напрямую из репозитория).
+   build_apk.cmd возвращён: его вызывает релизный workflow (Release APK).
 
 ---
 ## Что сделано в 2.3.0 (02.01.2027)

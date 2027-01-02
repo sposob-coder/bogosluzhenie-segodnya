@@ -44,6 +44,7 @@
 │   └── start_web.cmd            — сервер + временный HTTPS-туннель
 ├── tests/                       — Playwright smoke-тесты
 ├── .github/workflows/           — CI, релиз APK, деплой веб-версии
+├── build_apk.cmd                — сборка, zipalign и подпись APK (нужен релизному workflow)
 ├── version.json                 — манифест обновлений (читает приложение)
 └── release-keystore.jks         — 🔒 СЕКРЕТ! Не публиковать
 ```
@@ -58,8 +59,8 @@ npm run verify:web          # проверить ссылки и целостн�
 ```
 
 APK собирает GitHub Actions: пуш тега `v2.3.1` запускает релизный workflow
-(`.github/workflows/release.yml`) — сборка, подпись и публикация в Releases.
-Локальная сборка не используется.
+(`.github/workflows/release.yml`), который вызывает `build_apk.cmd`, а пароль
+ключа получает из секрета `KEYSTORE_PASS`. Локальная сборка не используется.
 
 ## Как менять интерфейс
 
