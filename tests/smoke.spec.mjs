@@ -217,37 +217,9 @@ test('в настройках один QR-код ведёт на страниц�
   await expect(popup.locator('.settings-note').filter({ hasText: 'QR-код' })).toContainText('страница о приложении');
 });
 
-test('в настройках один QR-код ведёт на страницу о приложении', async ({ page }) => {
-  await gotoChita(page);
-  await page.locator('.topbar-menu').click();
-  await page.locator('.menu-item', { hasText: 'Настройки' }).first().click();
-  const popup = page.locator('.settings-popup');
-  await expect(popup).toBeVisible();
-  const qr = popup.locator('.qr-img');
-  await expect(qr).toHaveCount(1);
-  await expect(qr).toHaveAttribute('alt', 'QR-код: страница о приложении');
-  const src = await qr.getAttribute('src');
-  expect(src.startsWith('data:image/png;base64,')).toBe(true);
-  await expect(popup.locator('.qr-cap')).toHaveText('О приложении');
-  await expect(popup.locator('.qr-hint')).toHaveText('Возможности и установка');
-  await expect(popup.locator('.settings-note').filter({ hasText: 'QR-код' })).toContainText('страница о приложении');
-});
 
-test('в настройках один QR-код ведёт на страницу о приложении', async ({ page }) => {
-  await gotoChita(page);
-  await page.locator('.topbar-menu').click();
-  await page.locator('.menu-item', { hasText: 'Настройки' }).first().click();
-  const popup = page.locator('.settings-popup');
-  await expect(popup).toBeVisible();
-  const qr = popup.locator('.qr-img');
-  await expect(qr).toHaveCount(1);
-  await expect(qr).toHaveAttribute('alt', 'QR-код: страница о приложении');
-  const src = await qr.getAttribute('src');
-  expect(src.startsWith('data:image/png;base64,')).toBe(true);
-  await expect(popup.locator('.qr-cap')).toHaveText('О приложении');
-  await expect(popup.locator('.qr-hint')).toHaveText('Возможности и установка');
-  await expect(popup.locator('.settings-note').filter({ hasText: 'QR-код' })).toContainText('страница о приложении');
-});
+
+
 
 test('в оглавлении один кружок закрытия', async ({ page }) => {
   await gotoService(page);
