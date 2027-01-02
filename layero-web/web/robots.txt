@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-
-# Служебные файлы прокси не индексируем.
-Disallow: /azbyka/
-Disallow: /radiovera/

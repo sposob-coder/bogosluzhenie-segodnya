@@ -11,7 +11,7 @@
 | Параметр | Значение |
 |---|---|
 | Пакет | `org.azbyka.worships` |
-| Версия | 2.0.12 (versionCode 30) |
+| Версия | 2.3.1 |
 | Min SDK | 24 (Android 7.0) |
 | Target SDK | 36 (Android 16) |
 | Фреймворк | Capacitor 5.x |
@@ -44,7 +44,6 @@
 │   └── start_web.cmd            — сервер + временный HTTPS-туннель
 ├── tests/                       — Playwright smoke-тесты
 ├── .github/workflows/           — CI, релиз APK, деплой веб-версии
-├── build_apk.cmd                — сборка, zipalign и подпись APK
 ├── version.json                 — манифест обновлений (читает приложение)
 └── release-keystore.jks         — 🔒 СЕКРЕТ! Не публиковать
 ```
@@ -58,20 +57,9 @@ npm test                    # smoke-тесты (используют устан�
 npm run verify:web          # проверить ссылки и целостность web/
 ```
 
-Сборка APK требует пароль ключа в переменной окружения — в репозитории его нет:
-
-```cmd
-set KSPASS=ваш_пароль
-build_apk.cmd apk_decoded 2.0.8
-```
-
-Сборка APK (Windows, нужны JDK 17 и Android SDK build-tools 36):
-
-```cmd
-build_apk.cmd apk_decoded 2.0.8
-```
-
-Готовый файл: `out/bogosluzhenie_2.0.8_release.apk`.
+APK собирает GitHub Actions: пуш тега `v2.3.1` запускает релизный workflow
+(`.github/workflows/release.yml`) — сборка, подпись и публикация в Releases.
+Локальная сборка не используется.
 
 ## Как менять интерфейс
 
@@ -99,14 +87,14 @@ smoke-тесты.
 ## Версии и релиз
 
 ```bash
-node tools/bump_version.mjs 2.0.8 --notes "Что нового"
+node tools/bump_version.mjs 2.3.1 --notes "Что нового"
 ```
 
 Скрипт обновляет `version.json`, `AndroidManifest.xml`, `apktool.yml`,
 `APP_VERSION` в бандлах и `VERSION` в service worker. Повторный запуск с той же
 версией не увеличивает `versionCode`.
 
-Релиз автоматизирован: пуш тега `v2.0.8` запускает
+Релиз автоматизирован: пуш тега `v2.3.1` запускает
 `.github/workflows/release.yml` — сборка APK и публикация GitHub Release.
 Тот же workflow можно запустить вручную (Actions → Release APK → Run
 workflow), указав версию без префикса `v`; заметки берутся из `version.json`.
@@ -130,24 +118,19 @@ Netlify/Vercel (`web/_redirects`, `web/vercel.json`) — GitHub Pages прокс
 молитвенные правила, а живые богослужения подгружаются только при наличии
 прокси.
 
-Основной адрес веб-версии — <https://bogosluzhenie.netlify.app>: там прокси
-`/azbyka/*` и `/radiovera/*` работают на том же хосте, поэтому живой календарь
-и богослужения грузятся без Cloudflare Worker. Деплой из папки `web/`:
-
-```bash
-npx netlify-cli deploy --prod --dir=web
-```
-
-Для деплоя из GitHub достаточно подключить репозиторий к Netlify: корневой
-`netlify.toml` задаёт `base = "web"`, заголовки — `web/_headers`, прокси —
-`web/_redirects`.
+Основной адрес веб-версии — <https://bogosluzhenie.layero.app>. Прод обновляется
+автоматически при пуше в `main` (репозиторий привязан к хостингу, ветка `main`
+→ production). GitHub Pages (`sposob-coder.github.io/bogosluzhenie-segodnya`) —
+запасной адрес: на Pages прокси не поддерживается, поэтому живые богослужения
+подгружаются только при наличии прокси.
 
 Лендинг (презентация приложения) — `web/landing.html`, скриншоты в `web/landing/`.
 Страница установки — `web/install.html`.
 
 ## Обновление внутри приложения
 
-`version.json` читается с `raw.githubusercontent.com/.../main/version.json`.
+`version.json` сначала берётся со своего домена (bogosluzhenie.layero.app),
+GitHub — запасной источник.
 Если версия на сервере выше `APP_VERSION`, в приложении появляется баннер
 «Доступна версия …». Баннер закрывается и запоминается в `localStorage`.
 
@@ -165,9 +148,7 @@ npx netlify-cli deploy --prod --dir=web
 > секреты репозитория. Сам ключ при этом менять нельзя — иначе Android не
 > установит обновление поверх предыдущей версии.
 
-Готовый APK не хранится в репозитории: он публикуется в Releases. Файл
-`bogosluzhenie_segodnya.apk` в корне — устаревшая сборка, её лучше удалить,
-чтобы никто не скачал старую версию.
+Готовый APK не хранится в репозитории: он публикуется в Releases.
 
 ## Лицензия
 
