@@ -1,17 +1,20 @@
 /**
  * NAV82_QR_LINKS — QR-код в настройках (один, ведёт на страницу о приложении).
  *
- * Было: два QR-кода — «Android: APK с GitHub» и «iPhone: веб-версия» (оба на GitHub,
- * который из России капризничает), а о возможностях приложения нигде не рассказывалось.
+ * Один QR-код ведёт на страницу-презентацию https://bogosluzhenie.layero.app/landing.html —
+ * там о возможностях и две кнопки: «Пользоваться в браузере» и «Скачать APK».
  *
- * Стало: один QR-код ведёт на страницу-презентацию
- * https://bogosluzhenie.layero.app/landing.html — там о возможностях и две кнопки:
- * «Пользоваться в браузере» и «Скачать APK». Страница живёт на российском хостинге,
- * открывается из РФ без проблем (дублируется на GitHub Pages — запасной адрес).
- * Подпись «О приложении» под QR-кодом — ссылка на ту же страницу: в вебе открывается
- * в новой вкладке, в APK (Capacitor) — системным браузером (window.open("_system")).
+ * Подпись «О приложении» под QR-кодом — ссылка:
+ *  - в вебе работает как обычная ссылка (target="_blank");
+ *  - в APK клик по внешней ссылке перехватывает глобальный обработчик приложения
+ *    (capture-обработчик на document) и уводит URL в окно чтения — отсюда HTTP 404.
+ *    Поэтому в бандл вживляется NAV82_QR_CAP_HOOK: capture-обработчик, зарегистрированный
+ *    раньше глобального, перехватывает клик по a.qr-cap в APK, гасит событие
+ *    (stopImmediatePropagation — stopPropagation не останавливает другие обработчики
+ *    на том же document) и открывает адрес системным браузером window.open(url, "_system")
+ *    — тем же способом, каким работает кнопка «Обновить» баннера обновления.
  *
- * Патч идемпотентен: заменяет блок qr-grid (две карточки) на одну карточку с новым QR.
+ * Патч идемпотентен.
  */
 
 export const INFO_QR_URL = 'https://bogosluzhenie.layero.app/landing.html';
@@ -26,15 +29,22 @@ const NEW_NOTE =
   'Наведите камеру телефона на QR-код — откроется страница о приложении: ' +
   'возможности, веб-версия и APK.';
 
+const HOOK = "/* NAV82_QR_CAP_HOOK: \u00ab\u041e \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0438\u00bb \u0432 APK \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u044b\u0439 \u0431\u0440\u0430\u0443\u0437\u0435\u0440, \u0430 \u043d\u0435 \u043e\u043a\u043d\u043e \u0447\u0442\u0435\u043d\u0438\u044f */\n(function(){\n  try{\n    if(window.__QR_CAP_HOOK)return;\n    window.__QR_CAP_HOOK=1;\n    document.addEventListener(\"click\",function(ev){\n      try{\n        var t=ev.target&&ev.target.closest?ev.target.closest(\"a.qr-cap\"):null;\n        if(!t)return;\n        var C=window.Capacitor;\n        if(C&&C.isNativePlatform&&C.isNativePlatform()){\n          ev.preventDefault();\n          ev.stopImmediatePropagation();\n          window.open(t.getAttribute(\"href\"),\"_system\");\n        }\n      }catch(e){}\n    },true);\n  }catch(e){}\n})();";
+
 export function apply(js) {
-  // Уже заменено (идемпотентность)
-  if (js.indexOf(INFO_QR) >= 0) return js;
-  const gridStart = js.indexOf('o.jsxs("div",{className:"qr-grid",children:[');
-  if (gridStart < 0) return js;
+  let out = js;
+  // 1. Вживляем capture-обработчик (идемпотентно, в конец бандла — раньше app-перехватчика).
+  if (out.indexOf('__QR_CAP_HOOK') < 0) {
+    out = out + '\n' + HOOK + '\n';
+  }
+  // 2. Заменяем блок qr-grid (идемпотентно по INFO_QR).
+  if (out.indexOf(INFO_QR) >= 0) return out;
+  const gridStart = out.indexOf('o.jsxs("div",{className:"qr-grid",children:[');
+  if (gridStart < 0) return out;
   const noteKey =
     'QR-код: Android скачает APK, iPhone откроет веб-версию в Safari."})]}),';
-  const noteEnd = js.indexOf(noteKey, gridStart);
-  if (noteEnd < 0) return js;
+  const noteEnd = out.indexOf(noteKey, gridStart);
+  if (noteEnd < 0) return out;
   const end = noteEnd + noteKey.length;
   const fresh =
     'o.jsxs("div",{className:"qr-grid",children:' +
@@ -42,10 +52,10 @@ export function apply(js) {
     '[o.jsx("img",{className:"qr-img",alt:"QR-код: страница о приложении",src:"' +
     INFO_QR +
     '"}),' +
-    'o.jsx("a",{className:"qr-cap",href:"' + INFO_QR_URL + '",target:"_blank",rel:"noopener",onClick:function(ev){try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){ev.preventDefault();window.open("' + INFO_QR_URL + '","_system")}}catch(e){}},children:"О приложении"}),' +
+    'o.jsx("a",{className:"qr-cap",href:"' + INFO_QR_URL + '",target:"_blank",rel:"noopener",children:"О приложении"}),' +
     'o.jsx("div",{className:"qr-hint",children:"Возможности и установка"})]})]}),' +
     'o.jsx("p",{className:"settings-note",children:"' +
     NEW_NOTE +
     '"})]}),';
-  return js.slice(0, gridStart) + fresh + js.slice(end);
+  return out.slice(0, gridStart) + fresh + out.slice(end);
 }

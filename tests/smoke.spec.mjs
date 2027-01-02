@@ -657,6 +657,25 @@ test('в APK «Обновить» открывает APK, а не окно чт�
   await expect(page.locator('.modal-backdrop')).toHaveCount(0);
 });
 
+test('в APK «О приложении» открывает лендинг, а не окно чтения', async ({ page }) => {
+  await gotoChita(page);
+  await page.locator('.topbar-menu').click();
+  await page.locator('.menu-item', { hasText: 'Настройки' }).first().click();
+  const popup = page.locator('.settings-popup');
+  await expect(popup).toBeVisible();
+  await page.evaluate(() => {
+    window.__openedUrls = [];
+    window.open = (u, target) => { window.__openedUrls.push([u, target]); return {}; };
+    if (window.Capacitor) window.Capacitor.isNativePlatform = () => true;
+  });
+  const cap = popup.locator('.qr-cap');
+  await expect(cap).toBeVisible();
+  await cap.click();
+  expect(await page.evaluate(() => window.__openedUrls)).toEqual([['https://bogosluzhenie.layero.app/landing.html', '_system']]);
+  // окно чтения не открылось (у окна настроек тоже есть modal-backdrop)
+  await expect(page.locator('.modal-panel.content-panel')).toHaveCount(0);
+});
+
 test('раздел «Великий пост»: календарь, канон и пояснения открываются', async ({ page }) => {
   await gotoChita(page);
 
