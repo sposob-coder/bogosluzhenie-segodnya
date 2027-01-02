@@ -8,6 +8,8 @@
  * https://bogosluzhenie.layero.app/landing.html — там о возможностях и две кнопки:
  * «Пользоваться в браузере» и «Скачать APK». Страница живёт на российском хостинге,
  * открывается из РФ без проблем (дублируется на GitHub Pages — запасной адрес).
+ * Подпись «О приложении» под QR-кодом — ссылка на ту же страницу: в вебе открывается
+ * в новой вкладке, в APK (Capacitor) — системным браузером (window.open("_system")).
  *
  * Патч идемпотентен: заменяет блок qr-grid (две карточки) на одну карточку с новым QR.
  */
@@ -40,7 +42,7 @@ export function apply(js) {
     '[o.jsx("img",{className:"qr-img",alt:"QR-код: страница о приложении",src:"' +
     INFO_QR +
     '"}),' +
-    'o.jsx("div",{className:"qr-cap",children:"О приложении"}),' +
+    'o.jsx("a",{className:"qr-cap",href:"' + INFO_QR_URL + '",target:"_blank",rel:"noopener",onClick:function(ev){try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){ev.preventDefault();window.open("' + INFO_QR_URL + '","_system")}}catch(e){}},children:"О приложении"}),' +
     'o.jsx("div",{className:"qr-hint",children:"Возможности и установка"})]})]}),' +
     'o.jsx("p",{className:"settings-note",children:"' +
     NEW_NOTE +

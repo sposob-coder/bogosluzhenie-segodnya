@@ -676,3 +676,6 @@ details.lent-year[open]{padding-bottom:6px}
    до «Тропарей дня» (46px вместо 14px). Убираем его и на десктопе —
    секции выравниваются по единому flex-gap (14px). */
 .splash-calendar{padding-bottom:0}
+
+/* Подпись «О приложении» под QR-кодом — ссылка на страницу-презентацию */
+a.qr-cap{color:var(--text);text-decoration:underline;text-underline-offset:2px}
